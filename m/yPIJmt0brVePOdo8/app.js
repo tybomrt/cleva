@@ -44,6 +44,7 @@
   var current = null;
 
   // Le vocal + son bouton « Transcrire » placé SOUS la bulle.
+  // Renvoie { start, next } : `next` = vocal qui suit directement, lancé à la fin de celui-ci.
   function buildVoice(msg, stack) {
     var bubble = el('div', 'bubble voice');
     stack.appendChild(bubble);
@@ -102,16 +103,28 @@
     audio.addEventListener('timeupdate', paint);
     audio.addEventListener('play', function () { bubble.classList.add('playing'); play.setAttribute('aria-label', 'Mettre en pause'); });
     audio.addEventListener('pause', function () { bubble.classList.remove('playing'); play.setAttribute('aria-label', 'Écouter le message vocal'); });
-    audio.addEventListener('ended', function () { audio.currentTime = 0; paint(); });
+    var ctrl = { start: start, next: null };
+
+    // Vocaux qui s'enchaînent : à la fin, on lance le suivant (comme WhatsApp).
+    audio.addEventListener('ended', function () {
+      audio.currentTime = 0;
+      paint();
+      if (ctrl.next) {
+        ctrl.next.bubble.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        ctrl.next.start();
+      }
+    });
+
+    function start() {
+      if (current && current !== audio) current.pause();
+      current = audio;
+      audio.play().catch(function () {});
+    }
+    ctrl.bubble = bubble;
 
     play.addEventListener('click', function () {
-      if (audio.paused) {
-        if (current && current !== audio) current.pause();
-        current = audio;
-        audio.play().catch(function () {});
-      } else {
-        audio.pause();
-      }
+      if (audio.paused) start();
+      else audio.pause();
     });
 
     // Toucher l'onde = se déplacer dans le vocal.
@@ -122,6 +135,8 @@
       audio.currentTime = Math.min(d, Math.max(0, (e.clientX - r.left) / r.width * d));
       paint();
     });
+
+    return ctrl;
   }
 
   /* ---------- Transcription : petit chargement, puis le texte s'écrit ---------- */
@@ -449,6 +464,7 @@
 
     thread.textContent = '';
     var msgs = conv.messages;
+    var prevVoice = null; // contrôleur du vocal précédent, s'il précède directement ce message
     msgs.forEach(function (msg, i) {
       if (msg.unreadMarker) {
         var n = countAfterMarker(conv);
@@ -480,7 +496,9 @@
       } else if (msg.audio) {
         row.classList.add('has-voice');
         var stack = el('div', 'stack');
-        buildVoice(msg, stack);
+        var voice = buildVoice(msg, stack);
+        if (prevVoice && msgs[i - 1] && msgs[i - 1].audio) prevVoice.next = voice;
+        prevVoice = voice;
         row.appendChild(stack);
       } else {
         var bubble = el('div', 'bubble');
