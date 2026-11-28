@@ -102,7 +102,7 @@ window.MESSAGES_DATA = {
         { from: 'me',    time: '23:45', text: 'Tu devrais peut-être en faire une 😉', reaction: '👍' },
         { day: "Aujourd'hui" },
         { from: 'man',   time: '8:02',  text: "C'est le grand jour 🥹 Merci pour tout, les amis" },
-        { from: 'me',    time: '8:03',  text: "Belle journée à vous ❤️ J'arrive sur place à 9h" },
+        { from: 'me',    time: '8:03',  text: 'Belle journée à vous ❤️' },
 
         // ---- Ligne « messages non lus » : les joueurs lisent à partir d'ici ----
         // Choix assumé : des messages de Raphaël ('me') restent sous la ligne, pour guider les joueurs.
