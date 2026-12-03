@@ -67,6 +67,8 @@
       var p = DATA.people && DATA.people[pid], r = roles[pid];
       if (!p) continue;
       if (!perso) continue;
+      // Témoin non renseigné par le client : le personnage par défaut reste en entier (prénom et photo).
+      if (!(choice.prenoms && typeof choice.prenoms[r] === 'string' && choice.prenoms[r].trim())) continue;
       if (photos[r] && /^\/api\/photo\?/.test(photos[r])) {
         p.avatar = photos[r];
       } else {

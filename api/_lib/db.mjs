@@ -1,7 +1,7 @@
 // Accès à la base des dossiers (Neon Postgres, projet cleva-dossiers).
 // DATABASE_URL : variable d'environnement Vercel (et .env en local, jamais commité).
 import { neon } from '@neondatabase/serverless';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { ID_RE, ROLES } from './dossier-core.mjs';
 
 let sqlFn = null;
@@ -55,6 +55,53 @@ export async function findOrder(number) {
   return rows[0] || null;
 }
 
+// Dossier de jeu rempli par le client (/commande) : le mariage relié à la commande, et ses photos.
+export async function findClientDossier(number) {
+  const rows = await sql()(
+    `SELECT id, wedding_date::text AS wedding_date, marie1_prenom, marie1_nom, marie2_prenom, marie2_nom, temoin1_prenom, temoin2_prenom,
+            marie1_genre, marie2_genre, temoin1_genre, temoin2_genre,
+            ((archived_at AT TIME ZONE 'Europe/Paris')::date)::text AS archived_on
+       FROM weddings WHERE order_number = $1`,
+    [number],
+  );
+  if (!rows.length) return null;
+  const ph = await sql()("SELECT role, encode(jpeg, 'base64') AS b64 FROM wedding_photos WHERE wedding_id = $1", [rows[0].id]);
+  const photos = {};
+  for (const p of ph) photos[p.role] = Buffer.from(p.b64, 'base64');
+  return { row: rows[0], photos };
+}
+
+// Crée ou met à jour le mariage de la commande. L'échéance ne recule jamais (une prolongation faite dans l'admin
+// reste). photos : { rôle: Buffer } = toutes les photos du dossier ; les autres sont retirées.
+export async function saveClientDossier(number, w, photos) {
+  const rows = await sql()(
+    `INSERT INTO weddings (id, order_number, wedding_date, expires_at, marie1_prenom, marie1_nom, marie2_prenom, marie2_nom,
+                           temoin1_prenom, temoin2_prenom, cles, marie1_genre, marie2_genre, temoin1_genre, temoin2_genre)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::text[], $12, $13, $14, $15)
+     ON CONFLICT (order_number) DO UPDATE SET wedding_date = EXCLUDED.wedding_date,
+       expires_at = GREATEST(weddings.expires_at, EXCLUDED.expires_at),
+       marie1_prenom = EXCLUDED.marie1_prenom, marie1_nom = EXCLUDED.marie1_nom,
+       marie2_prenom = EXCLUDED.marie2_prenom, marie2_nom = EXCLUDED.marie2_nom,
+       temoin1_prenom = EXCLUDED.temoin1_prenom, temoin2_prenom = EXCLUDED.temoin2_prenom, cles = EXCLUDED.cles,
+       marie1_genre = EXCLUDED.marie1_genre, marie2_genre = EXCLUDED.marie2_genre,
+       temoin1_genre = EXCLUDED.temoin1_genre, temoin2_genre = EXCLUDED.temoin2_genre
+     RETURNING id`,
+    [randomBytes(16).toString('base64url'), number, w.wedding_date, w.expires_at, w.marie1_prenom, w.marie1_nom, w.marie2_prenom,
+      w.marie2_nom, w.temoin1_prenom, w.temoin2_prenom, w.cles, w.marie1_genre, w.marie2_genre, w.temoin1_genre, w.temoin2_genre],
+  );
+  const id = rows[0].id;
+  const s = sql();
+  const roles = Object.keys(photos);
+  await s.transaction([
+    s('DELETE FROM wedding_photos WHERE wedding_id = $1 AND NOT (role = ANY($2::text[]))', [id, roles]),
+    ...roles.map((r) => s(
+      `INSERT INTO wedding_photos (wedding_id, role, jpeg) VALUES ($1, $2, decode($3, 'base64'))
+       ON CONFLICT (wedding_id, role) DO UPDATE SET jpeg = EXCLUDED.jpeg`,
+      [id, r, photos[r].toString('base64')],
+    )),
+  ]);
+}
+
 // Essais : l'IP n'est jamais stockée en clair.
 export function ipHash(ip) {
   return createHash('sha256').update((process.env.DOSSIER_SALT || '') + '|' + ip).digest('base64url').slice(0, 32);
@@ -75,7 +122,7 @@ export const attemptStore = {
 };
 
 // Base vue par l'interface d'administration (voir la liste des fonctions en tête de admin-handlers.mjs).
-const WEDDING_COLS = `w.id, w.wedding_date::text AS wedding_date, w.marie1_prenom, w.marie1_nom, w.marie2_prenom, w.marie2_nom,
+const WEDDING_COLS = `w.id, w.order_number, w.wedding_date::text AS wedding_date, w.marie1_prenom, w.marie1_nom, w.marie2_prenom, w.marie2_nom,
   w.temoin1_prenom, w.temoin2_prenom, w.marie1_genre, w.marie2_genre, w.temoin1_genre, w.temoin2_genre,
   w.cles, w.expires_at::text AS expires_at,
   ((w.archived_at AT TIME ZONE 'Europe/Paris')::date)::text AS archived_on,

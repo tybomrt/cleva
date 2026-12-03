@@ -111,6 +111,11 @@ Paiement externe via Stripe (lien existant, ne pas recréer de logique de paieme
   supprime les numéros qui n'existent plus).
 - Variable d'env. `ORDER_EMAIL_KEY` : **la même** sur Vercel et sur le NAS (sinon aucune commande n'est reconnue). En
   local, une clé de test dans `.env`. Test local : `npm run dev:dossiers` → http://localhost:4176/commande.
+- « Personnaliser le jeu » (même page, `scripts/commande-dossier.js`) : le client remplit date, mariés (obligatoires),
+  témoins (facultatifs : vides = prénom et photo du jeu par défaut), il / elle, photos. « Sauvegarder » → `/api/commande`
+  (numéro + e-mail revérifiés à chaque appel ; règles : `api/_lib/client-dossier.mjs`, testées) : le mariage est écrit
+  directement dans `weddings` (colonne `order_number`, un mariage par commande), reconnu aussitôt par le jeu et visible
+  dans l'admin. Aucune validation à la main. Verrouillé une fois le mariage passé ou archivé.
 
 ## Conventions
 - Classes Tailwind directement dans le HTML (des templates) pour le style. `main.css`
