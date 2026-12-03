@@ -99,6 +99,19 @@ Paiement externe via Stripe (lien existant, ne pas recréer de logique de paieme
   Camille Dupont & Alex Martin, témoins Sam et Léo.
 - Tester en local avec l'API : `npm run dev:dossiers` (http://localhost:4176/m/… et /admin/…).
 
+## Suivi de commande (`/commande`)
+- Page publique (`templates/pages/commande.html` + `scripts/commande.js`, lien dans le footer, `noindex`, pas dans le
+  sitemap) : numéro `CLV-…` + e-mail → statut, date du mariage, nombre de boîtes. Le numéro est donné au client à la main
+  par Tybo (mail automatique : plus tard).
+- Fonction `api/commande.mjs`, logique dans `api/_lib/order-core.mjs` et `order-handlers.mjs` (testée : `npm test`).
+  Mauvais e-mail, numéro inconnu ou mal formé : toujours la même réponse. 10 essais / 10 min / IP.
+- Les données viennent de **cleva gestion** (NAS), qui recopie après chaque synchro Stripe et chaque modification une
+  version réduite de ses commandes dans la table Neon `order_status` (numéro, empreinte HMAC de l'e-mail, statut, date,
+  boîtes : jamais nom, adresse, téléphone ni montant). Le site ne fait que lire cette table ; seul le NAS l'écrit (il en
+  supprime les numéros qui n'existent plus).
+- Variable d'env. `ORDER_EMAIL_KEY` : **la même** sur Vercel et sur le NAS (sinon aucune commande n'est reconnue). En
+  local, une clé de test dans `.env`. Test local : `npm run dev:dossiers` → http://localhost:4176/commande.
+
 ## Conventions
 - Classes Tailwind directement dans le HTML (des templates) pour le style. `main.css`
   réservé aux quelques overrides custom que Tailwind ne couvre pas.

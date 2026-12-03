@@ -4,7 +4,7 @@
 import { prepareInputs, resolve, publicDossier, createRateLimiter } from './dossier-core.mjs';
 import { isActive, todayParis } from './admin-core.mjs';
 
-function send(res, status, body, headers = {}) {
+export function send(res, status, body, headers = {}) {
   res.statusCode = status;
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
@@ -14,7 +14,7 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-async function readBody(req) {
+export async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch (e) { return {}; } }
   let raw = '';

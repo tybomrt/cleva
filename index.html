@@ -172,29 +172,6 @@
       display: grid;
     }
   }
-  /* Header pill : masqué à l'arrivée sur la page, apparaît en fondu après
-     un court délai, en même temps que le prix du hero. Mécanisme dédié
-     (pas .reveal-on-load) pour garantir qu'il reste masqué même si
-     prefers-reduced-motion est actif : sans repli, le .reveal-on-load
-     partagé n'applique alors AUCUNE règle et le header resterait visible
-     en permanence, jamais masqué. Le JS gère lui-même le cas
-     reduced-motion (apparition immédiate, sans anim). Animation
-     directionnelle : la pill vient toujours du bas à l'entrée et repart
-     toujours vers le haut à la sortie (deux keyframes distincts plutôt
-     qu'une simple transition à deux états, qui aurait fait revenir la
-     pill par le même chemin qu'elle est partie). */
-  @keyframes header-pill-enter {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes header-pill-exit {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-12px); }
-  }
-  #site-header-bar header {
-    opacity: 0;
-    transform: translateY(12px);
-  }
 </style>
 </head>
 <body class="font-sans text-ink bg-background antialiased">
@@ -206,10 +183,7 @@
      lui-même est une pill (rounded-full, détachée du haut par un
      padding), en verre dépoli : fond blanc translucide, backdrop-blur +
      saturate poussés, liseré et reflet clair en haut pour l'effet vitre.
-     Masqué tant que le prix du hero ("À partir de...") est visible à
-     l'écran, apparaît en fondu au scroll dès qu'il sort du champ de
-     vision (IntersectionObserver, script plus bas — pas .reveal-on-load,
-     cf. commentaire dans le <style> du <head>). -->
+     Toujours visible, dès l'arrivée sur la page. -->
 <div id="site-header-bar" class="fixed inset-x-0 top-0 z-50">
   <div class="content-max-half pt-7 pb-3 sm:pt-8 sm:pb-4">
     <header class="rounded-full bg-white/70 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[0_8px_32px_rgba(47,40,38,0.12),inset_0_1px_0_rgba(255,255,255,0.8)]">
@@ -222,9 +196,11 @@
 
         </a>
 
-        <a href="/produit" class="shrink-0 inline-flex items-center rounded-full bg-primary px-5 sm:px-6 h-[40px] sm:h-[48px] text-sm sm:text-base font-semibold text-white hover:bg-primary-hover transition-colors">
-          Précommander
-        </a>
+        <div class="flex items-center gap-5 sm:gap-8 whitespace-nowrap">
+          <!-- Navigation : deux liens texte, même style (« Ma commande » sur mobile, faute de place). -->
+          <a href="/produit" class="text-sm sm:text-base font-semibold text-ink hover:text-accent-text transition-colors">Découvrir</a>
+          <a href="/commande" class="text-sm sm:text-base font-semibold text-ink hover:text-accent-text transition-colors"><span class="sm:hidden">Ma commande</span><span class="hidden sm:inline">Suivre ma commande</span></a>
+        </div>
       </div>
     </header>
   </div>
@@ -684,7 +660,8 @@
         </div>
         <nav class="flex flex-col gap-2 text-base">
           <a href="/produit" class="text-ink-soft hover:text-primary transition-colors">Le produit</a>
-          <a href="/legal/cgv" class="text-ink-soft hover:text-primary transition-colors">CGV</a>
+          <a href="/commande" class="text-ink-soft hover:text-primary transition-colors">Suivre ma commande</a>
+          <a href="/legal/cgv"class="text-ink-soft hover:text-primary transition-colors">CGV</a>
           <a href="/legal/mentions-legales" class="text-ink-soft hover:text-primary transition-colors">Mentions légales</a>
         </nav>
       </div>
@@ -713,52 +690,6 @@
   <script src="/scripts/main.js"></script>
   <script src="/scripts/analytics.js"></script>
   <script>
-    // Le header pill est masqué tant que la ligne de prix du hero
-    // ("À partir de...") est visible à l'écran, et apparaît en fondu dès
-    // qu'elle sort du champ de vision au scroll (IntersectionObserver).
-    // Mécanisme dédié (pas .reveal-on-load, cf. commentaire CSS dans le
-    // <head>) pour rester fiable même avec prefers-reduced-motion : dans
-    // ce cas, on affiche directement le header en permanence plutôt que
-    // de le faire dépendre du scroll sans transition visible.
-    (function () {
-      var header = document.querySelector('#site-header-bar header');
-      var priceLine = document.getElementById('hero-price-line');
-      if (!header || !priceLine) return;
-      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reducedMotion || !('IntersectionObserver' in window)) {
-        header.style.opacity = '1';
-        header.style.transform = 'none';
-        return;
-      }
-
-      // Reflète l'état par défaut en CSS (masqué) : le tout premier appel
-      // de l'observer, juste après avoir commencé à observer, renvoie
-      // l'état déjà en place (le prix est visible au chargement) — sans
-      // ce garde-fou, ça rejoue quand même l'animation de sortie, qui
-      // démarre son propre keyframe "from" (opacity:1, visible) et fait
-      // donc flasher la pill avant de la cacher, alors qu'elle était déjà
-      // invisible.
-      var currentlyVisible = false;
-
-      function setVisible(visible) {
-        if (visible === currentlyVisible) return;
-        currentlyVisible = visible;
-        // Redémarre le keyframe à chaque fois (reflow forcé) pour que la
-        // pill vienne toujours du bas à l'entrée et reparte toujours vers
-        // le haut à la sortie, même après plusieurs allers-retours.
-        header.style.animation = 'none';
-        void header.offsetWidth;
-        header.style.animation = (visible ? 'header-pill-enter' : 'header-pill-exit') + ' 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards';
-      }
-
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          setVisible(!entry.isIntersecting);
-        });
-      }, { threshold: 0 });
-      observer.observe(priceLine);
-    })();
-
     // Ajuste la hauteur de la card du hero pour occuper exactement 100% de
     // l'écran (pas de scroll ni de sticky : juste un calcul de taille,
     // recalculé au resize). Le header est en position fixed et flotte
