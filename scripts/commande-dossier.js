@@ -97,15 +97,15 @@
 
   function panneauPersonne(p) {
     return function (panneau) {
-      var corps = el('div', 'grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-6');
-      var photo = el('div', 'flex flex-col items-center gap-1 w-24');
-      photo.dataset.photo = p.role;
-      corps.appendChild(photo);
-      var champs = el('div', 'grid gap-3 min-w-0');
+      var champs = el('div', 'grid gap-4 min-w-0');
       var noms = el('div', p.nom ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3 sm:max-w-xs');
       noms.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
       if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
       champs.appendChild(noms);
+      // Photo : un simple champ avec bouton. Elle s'affiche dans la pastille de la ligne (pas de second aperçu ici).
+      var photo = el('div', 'flex flex-wrap items-center gap-x-3 gap-y-2');
+      photo.dataset.photo = p.role;
+      champs.appendChild(photo);
       // Le jeu a seulement besoin de savoir s'il écrit « il » ou « elle » (h / f, comme dans l'admin) : on ne demande que ça.
       var bloc = el('div', 'flex flex-wrap items-center gap-x-3 gap-y-2'); // question et boutons sur la même ligne (passent dessous si trop étroit)
       var question = el('p', 'text-sm font-semibold');
@@ -125,8 +125,7 @@
       });
       bloc.appendChild(genre);
       champs.appendChild(bloc);
-      corps.appendChild(champs);
-      panneau.appendChild(corps);
+      panneau.appendChild(champs);
     };
   }
 
@@ -242,7 +241,6 @@
         { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) });
       li.querySelector('[data-question]').textContent = 'Dans le jeu, on parle ' +
         (!prenom ? 'de cette personne' : (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(prenom) ? 'd’' : 'de ') + prenom) + ' avec :'; // d’Alex, de Camille
-      if (!photos[p.role]) casephoto(p.role, true); // l'initiale du grand rond suit le prénom
     });
     var date = f.elements.wedding_date.value;
     if (date) faits++;
@@ -260,29 +258,20 @@
 
   function casephoto(role) {
     var slot = zone.querySelector('[data-photo="' + role + '"]');
-    var f = document.getElementById('dossier-form');
-    var bloque = f.dataset.bloque === '1';
+    var bloque = document.getElementById('dossier-form').dataset.bloque === '1';
     slot.textContent = '';
-    var rond = el('div', 'w-24 h-24 rounded-full bg-white border border-line overflow-hidden flex items-center justify-center text-2xl text-lin-600');
-    if (photos[role]) {
-      var img = el('img', 'w-full h-full object-cover');
-      img.src = photos[role]; img.alt = 'Photo choisie';
-      rond.appendChild(img);
-    } else {
-      var prenom = f.elements[role + '_prenom'].value.trim();
-      rond.textContent = prenom ? prenom.charAt(0).toUpperCase() : '?';
-      rond.setAttribute('aria-hidden', 'true');
-    }
-    slot.appendChild(rond);
+    slot.classList.toggle('hidden', bloque);
     if (bloque) return;
+    slot.appendChild(el('span', 'text-sm font-semibold', 'Photo'));
     var input = el('input', 'sr-only');
     input.type = 'file'; input.accept = 'image/*'; input.tabIndex = -1;
     input.addEventListener('change', function () { if (input.files[0]) chargerPhoto(role, input.files[0]); });
     slot.appendChild(input);
-    var lien = el('button', 'whitespace-nowrap text-sm text-accent-text underline underline-offset-4', photos[role] ? 'Changer' : 'Ajouter une photo');
-    lien.type = 'button';
-    lien.addEventListener('click', function () { input.click(); });
-    slot.appendChild(lien);
+    var choisir = el('button', 'inline-flex items-center h-10 px-4 rounded-full border border-line-strong bg-white text-sm hover:bg-surface transition-colors',
+      photos[role] ? 'Changer la photo' : 'Choisir une photo');
+    choisir.type = 'button';
+    choisir.addEventListener('click', function () { input.click(); });
+    slot.appendChild(choisir);
     if (photos[role]) {
       var retirer = el('button', 'text-sm text-ink-soft underline underline-offset-4', 'Retirer');
       retirer.type = 'button';
