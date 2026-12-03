@@ -98,9 +98,13 @@
 <!--#include "../assets/images/logo.svg" class="h-6 w-auto" aria-hidden="true" -->
         </a>
 
-        <a href="https://buy.stripe.com/eVqdR875qbkY91U3lK8k801" class="shrink-0 inline-flex items-center rounded-full bg-primary px-5 sm:px-6 h-[40px] sm:h-[48px] text-sm sm:text-base font-semibold text-white hover:bg-primary-hover transition-colors">
-          Précommander
-        </a>
+        <div class="flex items-center gap-4 sm:gap-6">
+          <!-- Lien vers le suivi de commande : « Suivi » sur mobile (place), « Suivi de commande » au-delà. -->
+          <a href="/commande" class="text-sm sm:text-base font-semibold text-ink hover:text-accent-text transition-colors"><span class="sm:hidden">Suivi</span><span class="hidden sm:inline">Suivi de commande</span></a>
+          <a href="https://buy.stripe.com/eVqdR875qbkY91U3lK8k801" class="shrink-0 inline-flex items-center rounded-full bg-primary px-5 sm:px-6 h-[40px] sm:h-[48px] text-sm sm:text-base font-semibold text-white hover:bg-primary-hover transition-colors">
+            Précommander
+          </a>
+        </div>
       </div>
     </header>
   </div>
