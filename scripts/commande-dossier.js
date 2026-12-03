@@ -1,14 +1,15 @@
 // Page « Suivre ma commande » : formulaire du dossier de jeu (prénoms, noms, genres, photos des mariés et des témoins).
 // INTERFACE SEULEMENT pour l'instant : l'envoi est simulé (gardé dans ce navigateur), rien ne part au serveur.
-// Le bloc reste donc caché sur le site en ligne ; il s'affiche en local, ou avec ?dossier=apercu (?dossier=valide
-// pour voir l'état « Validé »). Affiché par l'événement « commande:affichee » envoyé par scripts/commande.js.
+// Le bloc reste donc caché sur le site en ligne ; il s'affiche en local, ou avec ?dossier=apercu.
+// Aucune vérification à la main : ce qui est sauvegardé part tel quel dans le jeu. Deux états seulement : à remplir
+// (badge « X / 5 rempli ») et mariage passé (verrouillé). Affiché par l'événement « commande:affichee » (scripts/commande.js).
 (function () {
   var zone = document.getElementById('dossier');
   if (!zone) return;
   var params = new URLSearchParams(location.search);
   var mode = params.get('dossier');
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (!local && mode !== 'apercu' && mode !== 'valide') return;
+  if (!local && mode !== 'apercu') return;
 
   // Grand écran : suivi à gauche, dossier à droite (seulement quand le dossier est là).
   var DEUX_COLONNES = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]';
@@ -22,8 +23,6 @@
   ];
   var ETATS = {
     remplir: { badge: 'À remplir', classes: 'bg-brick-200 text-accent-text' },
-    recu: { badge: 'Reçu, on vérifie', classes: 'bg-amber-100 text-amber-900' },
-    valide: { badge: 'Validé', classes: 'bg-emerald-100 text-emerald-900' },
     passe: { badge: 'Mariage passé', classes: 'bg-lin-200 text-ink' },
   };
 
@@ -418,8 +417,7 @@
   function etat(envoi) {
     var date = (envoi && envoi.data.wedding_date) || commande.wedding_date;
     if (date && date < aujourdhui()) return 'passe';
-    if (mode === 'valide') return 'valide';
-    return envoi ? 'recu' : 'remplir';
+    return 'remplir';
   }
 
   function afficherEtat(nom) {
