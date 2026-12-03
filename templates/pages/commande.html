@@ -68,7 +68,7 @@
          (les deux colonnes sont activées par scripts/commande-dossier.js quand le dossier s'affiche). -->
     <section id="commande-resultat" class="mt-8 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
       <div class="max-w-2xl lg:max-w-none lg:sticky lg:top-32">
-      <div class="rounded-3xl bg-surface p-6 sm:p-8">
+      <div class="rounded-3xl bg-white border border-line-strong p-6 sm:p-8">
         <p id="commande-r-titre" class="font-display text-3xl"></p>
 
         <!-- Frise verticale : un point par étape, reliés par un trait. Vert + coche = réalisée, brique qui pulse = en cours. -->
@@ -100,11 +100,11 @@
         </ol>
 
         <dl class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div id="commande-r-date-bloc" class="rounded-2xl bg-white p-4">
+          <div id="commande-r-date-bloc" class="rounded-2xl bg-surface p-4">
             <dt class="text-sm text-ink-soft">Le grand jour</dt>
             <dd id="commande-r-date" class="mt-1 font-semibold"></dd>
           </div>
-          <div class="rounded-2xl bg-white p-4">
+          <div class="rounded-2xl bg-surface p-4">
             <dt class="text-sm text-ink-soft">Dans le carton</dt>
             <dd id="commande-r-boites" class="mt-1 font-semibold"></dd>
           </div>
