@@ -398,7 +398,7 @@
     Array.prototype.forEach.call(f.elements, function (i) { i.disabled = bloque; });
     var bouton = document.getElementById('dossier-bouton');
     bouton.classList.toggle('hidden', bloque);
-    bouton.textContent = nom === 'remplir' ? 'Envoyer le dossier' : 'Envoyer les modifications';
+    bouton.textContent = 'Sauvegarder';
     PERSONNES.forEach(function (p) { casephoto(p.role); });
     if (bloque) ouvrir(null);
     majTout();
@@ -456,7 +456,7 @@
       bouton.disabled = false;
       ouvrir(null);
       afficherEtat(etat(envoi));
-      message('Dossier envoyé, merci ! On vous prévient s’il manque quelque chose.', false);
+      message('C’est sauvegardé. Vous pouvez revenir modifier le dossier quand vous voulez.', false);
       zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 600);
   }
