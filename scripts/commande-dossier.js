@@ -24,7 +24,7 @@
 
 
   var commande = null;
-  var auth = null; // { numero, email } de la commande affichée
+  var auth = null; // { numero, email } ou { lien } de la commande affichée
   var photos = {}; // rôle → data URL JPEG (ou absent)
 
   function el(tag, classes, text) {
@@ -546,7 +546,7 @@
     fetch('/api/commande', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ numero: auth.numero, email: auth.email, dossier: data, photos: photos }),
+      body: JSON.stringify(Object.assign({}, auth, { dossier: data, photos: photos })), // auth : numéro + e-mail, ou lien
     })
       .then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); })
       .then(function (r) {

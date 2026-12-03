@@ -1,12 +1,13 @@
 // Fonction « Suivre ma commande » (api/commande.mjs et serveur local scripts/dev-server.mjs).
-// POST { numero, email }                    → { status: 'ok', order, dossier } (dossier : null s'il n'est pas encore rempli)
+// POST { numero, email } ou { lien }         → { status: 'ok', order, dossier } (dossier : null s'il n'est pas encore rempli)
 // POST { numero, email, dossier, photos }   → sauvegarde le dossier de jeu → { status: 'ok', order, dossier }
 //                                             | { status: 'invalid', error } | { status: 'locked' } (mariage passé)
+// { lien } = « CLV-….<jeton> » du lien de suivi envoyé par mail (voir order-core.mjs), à la place de numéro + e-mail.
 // Sinon : { status: 'none' } | { status: 'wait' } (429). Numéro et e-mail sont revérifiés à chaque appel.
 // Mauvais e-mail, numéro inconnu ou mal formé : toujours la même réponse « none », pour ne rien révéler.
 import { createRateLimiter } from './dossier-core.mjs';
 import { send, readBody, clientIp } from './handlers.mjs';
-import { normalizeOrderNumber, normalizeEmail, emailHash, sameHash, publicOrder } from './order-core.mjs';
+import { normalizeOrderNumber, normalizeEmail, emailHash, sameHash, publicOrder, parseLink, linkToken } from './order-core.mjs';
 import { validateClientDossier, parsePhotos, clientDossier } from './client-dossier.mjs';
 import { todayParis } from './admin-core.mjs';
 
@@ -33,10 +34,18 @@ export function makeOrderHandler(deps) {
         ? await saveLimiter.hit(deps.ipHash('commande-save|' + clientIp(req)))
         : await limiter.hit(deps.ipHash('commande|' + clientIp(req)));
       if (!ok) return send(res, 429, { status: 'wait' });
-      const number = normalizeOrderNumber(b.numero);
-      const email = normalizeEmail(b.email);
-      const row = number && email ? await deps.findOrder(number) : null;
-      if (!row || !sameHash(row.email_hash, emailHash(email, key))) return send(res, 200, { status: 'none' });
+      const lien = b.lien !== undefined ? parseLink(b.lien) : null;
+      let row = null;
+      if (lien) {
+        if (sameHash(lien.token, linkToken(lien.number, key))) row = await deps.findOrder(lien.number);
+      } else {
+        const number = normalizeOrderNumber(b.numero);
+        const email = normalizeEmail(b.email);
+        const found = number && email ? await deps.findOrder(number) : null;
+        if (found && sameHash(found.email_hash, emailHash(email, key))) row = found;
+      }
+      if (!row) return send(res, 200, { status: 'none' });
+      const number = row.number;
       const today = todayParis(now());
       let found = await deps.findClientDossier(number);
       if (saving) {
