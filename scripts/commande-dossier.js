@@ -10,6 +10,8 @@
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if (!local && mode !== 'apercu' && mode !== 'valide') return;
 
+  // Grand écran : suivi à gauche, dossier à droite (seulement quand le dossier est là).
+  var DEUX_COLONNES = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]';
   var SIZE = 144; // comme l'admin : photo carrée 144 px, en JPEG
   var MAX = 60;
   var PERSONNES = [
@@ -298,9 +300,11 @@
     remplir(envoi);
     afficherEtat(etat(envoi));
     zone.classList.remove('hidden');
+    document.getElementById('commande-resultat').classList.add(DEUX_COLONNES);
   });
   document.addEventListener('commande:fermee', function () {
     zone.classList.add('hidden');
+    document.getElementById('commande-resultat').classList.remove(DEUX_COLONNES);
     zone.textContent = '';
     commande = null;
   });

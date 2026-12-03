@@ -44,11 +44,11 @@
   </div>
 </div>
 
-  <main id="contenu" class="content-max-half pt-36 sm:pt-44 pb-20 min-h-[80vh]">
+  <main id="contenu" class="content-max pt-36 sm:pt-44 pb-20 min-h-[80vh]">
     <h1 class="font-display text-4xl sm:text-5xl">Où en est ma boîte&nbsp;?</h1>
 
     <!-- ===== Formulaire ===== -->
-    <form id="commande-form" class="mt-8 rounded-3xl bg-surface p-6 sm:p-8" novalidate>
+    <form id="commande-form" class="mt-8 max-w-xl rounded-3xl bg-surface p-6 sm:p-8" novalidate>
       <label for="commande-numero" class="block font-semibold">Numéro de commande</label>
       <input id="commande-numero" name="numero" type="text" required placeholder="CLV-2607G68J" autocomplete="off" autocapitalize="characters" spellcheck="false"
              class="mt-2 w-full rounded-xl border border-line-strong bg-white px-4 h-12 text-base uppercase placeholder:normal-case placeholder:text-lin-500 focus:outline-none focus:ring-2 focus:ring-primary" />
@@ -63,7 +63,10 @@
     </form>
 
     <!-- ===== Résultat ===== -->
-    <section id="commande-resultat" class="mt-8 hidden" aria-live="polite">
+    <!-- Grand écran : suivi à gauche (reste visible au défilement), dossier de jeu à droite
+         (les deux colonnes sont activées par scripts/commande-dossier.js quand le dossier s'affiche). -->
+    <section id="commande-resultat" class="mt-8 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
+      <div class="max-w-2xl lg:max-w-none lg:sticky lg:top-32">
       <div class="rounded-3xl bg-surface p-6 sm:p-8">
         <p class="text-ink-soft">Commande <span id="commande-r-numero" class="font-semibold text-ink"></span></p>
         <p id="commande-r-titre" class="mt-1 font-display text-3xl"></p>
@@ -95,12 +98,13 @@
           </div>
         </dl>
       </div>
-      <!-- Dossier de jeu : construit par scripts/commande-dossier.js. Caché sur le site en ligne tant que
-           l'enregistrement n'existe pas (visible en local, ou avec ?dossier=apercu / ?dossier=valide). -->
-      <div id="dossier" class="mt-8 hidden"></div>
-
       <p class="mt-6 text-ink-soft">Une question&nbsp;? <a href="mailto:contact@cleva-games.fr" class="text-accent-text underline underline-offset-4">contact@cleva-games.fr</a></p>
       <button id="commande-autre" type="button" class="mt-2 text-accent-text underline underline-offset-4">Chercher une autre commande</button>
+      </div>
+
+      <!-- Dossier de jeu : construit par scripts/commande-dossier.js. Caché sur le site en ligne tant que
+           l'enregistrement n'existe pas (visible en local, ou avec ?dossier=apercu / ?dossier=valide). -->
+      <div id="dossier" class="hidden min-w-0"></div>
     </section>
   </main>
 
