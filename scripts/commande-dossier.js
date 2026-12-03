@@ -275,11 +275,13 @@
     return b;
   }
 
-  function majBannieres(f) {
+  // Une seule bannière, choisie à l'arrivée sur la page (arrivee = true). Pendant la saisie, elle peut seulement se mettre
+  // à jour ou disparaître quand ce qu'elle signale est réglé : jamais en apparaître une, ni passer de l'une à l'autre.
+  var banniereAffichee = null; // 'essentiel' | 'generique' | null
+
+  function majBannieres(f, arrivee) {
     // Les bannières sont en haut de la page (templates/pages/commande.html), au-dessus du suivi et du dossier.
     var zoneB = document.getElementById('dossier-bannieres');
-    zoneB.textContent = '';
-    if (f.dataset.bloque === '1') return;
     var dateManque = !f.elements.wedding_date.value, maries = [], temoins = [], sansPhoto = [];
     PERSONNES.forEach(function (p) {
       var complete = personneComplete(f, p);
@@ -288,7 +290,17 @@
       // Photo : seulement pour une personne déjà nommée (une personne vide sera de toute façon générique).
       if (!photos[p.role] && f.elements[p.role + '_prenom'].value.trim()) sansPhoto.push(nomDe(f, p));
     });
-    if (dateManque || maries.length) {
+    var generique = [];
+    if (temoins.length) generique.push(temoins.length === 2 ? 'les deux témoins' : temoins[0]);
+    if (sansPhoto.length) generique.push(sansPhoto.length === 1 ? 'la photo ' + de(sansPhoto[0]) : 'les photos ' + de(liste(sansPhoto)));
+    var essentiel = dateManque || maries.length > 0;
+
+    if (f.dataset.bloque === '1') banniereAffichee = null;
+    else if (arrivee) banniereAffichee = essentiel ? 'essentiel' : generique.length ? 'generique' : null;
+    else if ((banniereAffichee === 'essentiel' && !essentiel) || (banniereAffichee === 'generique' && !generique.length)) banniereAffichee = null;
+
+    zoneB.textContent = '';
+    if (banniereAffichee === 'essentiel') {
       var manque = [];
       if (dateManque) manque.push('la date du mariage');
       var deuxVides = PERSONNES.every(function (p) { return p.groupe !== 'maries' || !f.elements[p.role + '_prenom'].value.trim(); });
@@ -296,17 +308,13 @@
       zoneB.appendChild(banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900',
         'Informations de jeu manquantes',
         'Il manque ' + liste(manque) + '. Sans ces informations, vos invités ne pourront pas accéder aux plateformes du jeu, et donc pas jouer.'));
-      return; // une seule bannière à la fois : l'essentiel d'abord
-    }
-    var generique = [];
-    if (temoins.length) generique.push(temoins.length === 2 ? 'les deux témoins' : temoins[0]);
-    if (sansPhoto.length) generique.push(sansPhoto.length === 1 ? 'la photo ' + de(sansPhoto[0]) : 'les photos ' + de(liste(sansPhoto)));
-    if (generique.length) {
+    } else if (banniereAffichee === 'generique') {
       zoneB.appendChild(banniere(INFO, 'border-amber-200 bg-amber-50 text-amber-900',
         'Toutes les infos ne sont pas remplies',
         'Il manque ' + liste(generique) + '. Sans ces informations, le jeu utilisera des données génériques à la place.'));
     }
   }
+
 
   function dateLongue(d) {
     return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -459,6 +467,7 @@
     var envoi = lire();
     remplir(envoi);
     afficherEtat(etat(envoi));
+    majBannieres(document.getElementById('dossier-form'), true); // la bannière se décide ici, à l'arrivée seulement
     zone.classList.remove('hidden');
     document.getElementById('commande-resultat').classList.add(DEUX_COLONNES);
   });
@@ -467,6 +476,7 @@
     document.getElementById('commande-resultat').classList.remove(DEUX_COLONNES);
     zone.textContent = '';
     document.getElementById('dossier-bannieres').textContent = '';
+    banniereAffichee = null;
     commande = null;
   });
 })();
