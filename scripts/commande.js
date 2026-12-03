@@ -96,8 +96,6 @@
     var lien = o.status === 'SENT' && /^https:\/\//.test(o.tracking_url || '') ? o.tracking_url : '';
     suivi.href = lien || '#';
     suivi.classList.toggle('hidden', !lien);
-    el('commande-r-date-bloc').classList.toggle('hidden', !o.wedding_date);
-    el('commande-r-date').textContent = o.wedding_date ? dateLongue(o.wedding_date) : '';
     el('commande-r-boites').textContent = o.box_count + (o.box_count > 1 ? ' boîtes' : ' boîte');
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
