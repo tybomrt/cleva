@@ -53,43 +53,80 @@
     return l;
   }
 
-  function carte(p) {
-    var c = el('fieldset', 'rounded-2xl bg-surface p-4 sm:p-5');
-    c.dataset.role = p.role;
-    var titre = el('legend', 'float-left w-full font-display text-xl', p.titre[0]);
+  // Une ligne par personne (et une pour la date) : un résumé cliquable, et un panneau qui se déplie en dessous.
+  // Une seule ligne ouverte à la fois.
+  function ligne(cle, rendrePanneau) {
+    var li = el('li');
+    li.dataset.ligne = cle;
+    var tete = el('div', 'flex items-center gap-4 p-4 sm:px-6');
+    var avatar = el('span', 'shrink-0 w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-semibold');
+    avatar.dataset.avatar = '';
+    avatar.setAttribute('aria-hidden', 'true');
+    tete.appendChild(avatar);
+    var textes = el('div', 'flex-1 min-w-0');
+    var titre = el('p', 'text-xs text-ink-soft');
     titre.dataset.titre = '';
-    c.appendChild(titre);
+    textes.appendChild(titre);
+    var resume = el('p', 'truncate');
+    resume.dataset.resume = '';
+    textes.appendChild(resume);
+    tete.appendChild(textes);
+    var ok = el('span', 'hidden shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center');
+    ok.dataset.ok = '';
+    ok.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg>';
+    tete.appendChild(ok);
+    var action = el('button', 'shrink-0 text-sm text-accent-text underline underline-offset-4');
+    action.type = 'button';
+    action.dataset.action = '';
+    action.setAttribute('aria-expanded', 'false');
+    action.addEventListener('click', function () { ouvrir(li.classList.contains('ouverte') ? null : cle); });
+    tete.appendChild(action);
+    li.appendChild(tete);
 
-    var genre = el('div', 'clear-left pt-3 flex gap-2');
-    genre.setAttribute('role', 'radiogroup');
-    genre.setAttribute('aria-label', 'Genre de ' + p.titre[0]);
-    [['h', 'Homme'], ['f', 'Femme']].forEach(function (g) {
-      var l = el('label', 'cursor-pointer');
-      var r = el('input', 'peer sr-only');
-      r.type = 'radio'; r.name = p.role + '_genre'; r.value = g[0];
-      l.appendChild(r);
-      l.appendChild(el('span', 'inline-flex items-center h-10 px-4 rounded-full border border-line-strong text-sm peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-60', g[1]));
-      genre.appendChild(l);
-    });
-    c.appendChild(genre);
-
-    var ligne = el('div', 'mt-4 flex gap-4 items-start');
-    var photo = el('div', 'shrink-0 flex flex-col items-center gap-1 w-20');
-    photo.dataset.photo = p.role;
-    ligne.appendChild(photo);
-    var champs = el('div', 'flex-1 min-w-0 grid gap-3');
-    champs.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
-    if (p.nom) champs.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
-    ligne.appendChild(champs);
-    c.appendChild(ligne);
-
-    genre.addEventListener('change', function () { majTitre(c, p); });
-    return c;
+    var panneau = el('div', 'hidden px-4 sm:px-6 pb-6');
+    panneau.dataset.panneau = '';
+    rendrePanneau(panneau);
+    var fermer = el('button', 'mt-4 inline-flex items-center h-10 px-5 rounded-full bg-ink text-white text-sm font-semibold');
+    fermer.type = 'button';
+    fermer.textContent = 'OK';
+    fermer.addEventListener('click', function () { ouvrir(null); });
+    panneau.appendChild(fermer);
+    li.appendChild(panneau);
+    return li;
   }
 
-  function majTitre(c, p) {
-    var g = (c.querySelector('input[type=radio]:checked') || {}).value;
-    c.querySelector('[data-titre]').textContent = g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0];
+  function panneauPersonne(p) {
+    return function (panneau) {
+      var corps = el('div', 'grid gap-4 sm:grid-cols-[auto_1fr] sm:gap-6');
+      var photo = el('div', 'flex flex-col items-center gap-1 w-24');
+      photo.dataset.photo = p.role;
+      corps.appendChild(photo);
+      var champs = el('div', 'grid gap-3 min-w-0');
+      var genre = el('div', 'flex gap-2');
+      genre.setAttribute('role', 'radiogroup');
+      genre.setAttribute('aria-label', 'Genre de ' + p.titre[0]);
+      [['h', 'Homme'], ['f', 'Femme']].forEach(function (g) {
+        var l = el('label', 'cursor-pointer');
+        var r = el('input', 'peer sr-only');
+        r.type = 'radio'; r.name = p.role + '_genre'; r.value = g[0];
+        l.appendChild(r);
+        l.appendChild(el('span', 'inline-flex items-center h-10 px-4 rounded-full border border-line-strong bg-white text-sm peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-60', g[1]));
+        genre.appendChild(l);
+      });
+      champs.appendChild(genre);
+      var noms = el('div', p.nom ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3 sm:max-w-xs');
+      noms.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
+      if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
+      champs.appendChild(noms);
+      corps.appendChild(champs);
+      panneau.appendChild(corps);
+    };
+  }
+
+  function panneauDate(panneau) {
+    var d = el('div', 'sm:max-w-xs');
+    d.appendChild(champ('Date du mariage', 'wedding_date', { type: 'date' }));
+    panneau.appendChild(d);
   }
 
   function construire() {
@@ -103,40 +140,104 @@
     zone.appendChild(el('p', 'mt-2 text-ink-soft',
       'Ces informations sont utilisées pendant l’escape game. Si vous ne les remplissez pas, le jeu utilisera des prénoms et des photos génériques.'));
 
-
-    var f = el('form', 'mt-6 grid gap-6');
+    var f = el('form', 'mt-6');
     f.id = 'dossier-form';
     f.noValidate = true;
 
-    [['maries', 'Les mariés', ''], ['temoins', 'Les témoins', 'Les deux témoins qui ont un rôle dans le jeu.']].forEach(function (g) {
-      var s = el('section');
-      s.appendChild(el('h3', 'font-semibold text-lg', g[1]));
-      if (g[2]) s.appendChild(el('p', 'text-sm text-ink-soft', g[2]));
-      var grille = el('div', 'mt-3 grid gap-3 sm:grid-cols-2');
-      PERSONNES.filter(function (p) { return p.groupe === g[0]; }).forEach(function (p) { grille.appendChild(carte(p)); });
-      s.appendChild(grille);
-      f.appendChild(s);
-    });
+    var liste = el('ul', 'rounded-3xl border border-line-strong divide-y divide-line overflow-hidden');
+    PERSONNES.forEach(function (p) { liste.appendChild(ligne(p.role, panneauPersonne(p))); });
+    liste.appendChild(ligne('date', panneauDate));
+    f.appendChild(liste);
 
-    var date = el('div', 'rounded-2xl bg-surface p-4 sm:p-5 sm:max-w-xs');
-    date.appendChild(champ('Date du mariage', 'wedding_date', { type: 'date' }));
-    f.appendChild(date);
-
-    f.appendChild(el('p', 'text-sm text-ink-soft',
-      'Photos facultatives : sans photo, le jeu affiche l’initiale du prénom. Elles sont recadrées au carré et allégées sur votre appareil. Le genre sert à accorder les textes du jeu (« le marié » ou « la mariée »).'));
-
-    var msg = el('p', 'hidden rounded-xl bg-surface px-4 py-3');
+    var msg = el('p', 'mt-4 hidden rounded-xl bg-surface px-4 py-3');
     msg.id = 'dossier-message';
     msg.setAttribute('role', 'alert');
     f.appendChild(msg);
 
-    var bouton = el('button', 'justify-self-start inline-flex items-center rounded-full bg-primary px-7 h-12 font-semibold text-white hover:bg-primary-hover transition-colors disabled:opacity-60');
+    var bouton = el('button', 'mt-6 inline-flex items-center rounded-full bg-primary px-7 h-12 font-semibold text-white hover:bg-primary-hover transition-colors disabled:opacity-60');
     bouton.type = 'submit';
     bouton.id = 'dossier-bouton';
     f.appendChild(bouton);
 
     f.addEventListener('submit', envoyer);
+    f.addEventListener('input', majTout);
+    f.addEventListener('change', majTout);
     zone.appendChild(f);
+  }
+
+  function ouvrir(cle) {
+    Array.prototype.forEach.call(zone.querySelectorAll('[data-ligne]'), function (li) {
+      var ouverte = li.dataset.ligne === cle;
+      li.classList.toggle('ouverte', ouverte);
+      li.classList.toggle('bg-surface/60', ouverte);
+      li.querySelector('[data-panneau]').classList.toggle('hidden', !ouverte);
+      li.querySelector('[data-action]').setAttribute('aria-expanded', String(ouverte));
+    });
+    majTout();
+  }
+
+  // ---------- Résumés des lignes ----------
+
+  function genreDe(f, role) { return (f.querySelector('input[name="' + role + '_genre"]:checked') || {}).value; }
+
+  function personneComplete(f, p) {
+    return !!genreDe(f, p.role) && !!f.elements[p.role + '_prenom'].value.trim() &&
+      (!p.nom || !!f.elements[p.role + '_nom'].value.trim());
+  }
+
+  function majLigne(f, li, complete, titre, resume, avatar) {
+    li.querySelector('[data-titre]').textContent = titre;
+    var r = li.querySelector('[data-resume]');
+    r.textContent = resume || 'Pas encore rempli';
+    r.className = 'truncate ' + (resume ? 'font-semibold' : 'text-ink-soft');
+    li.querySelector('[data-ok]').classList.toggle('hidden', !complete);
+    var a = li.querySelector('[data-avatar]');
+    a.textContent = '';
+    a.className = 'shrink-0 w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-semibold ' +
+      (avatar.plein ? 'bg-primary text-white' : 'bg-white border-2 border-dashed border-line-strong text-ink-soft');
+    if (avatar.photo) {
+      var img = el('img', 'w-full h-full object-cover');
+      img.src = avatar.photo; img.alt = '';
+      a.appendChild(img);
+    } else if (avatar.svg) {
+      a.innerHTML = avatar.svg;
+    } else {
+      a.textContent = avatar.texte;
+    }
+    var action = li.querySelector('[data-action]');
+    var bloque = f.dataset.bloque === '1';
+    action.classList.toggle('hidden', bloque || li.classList.contains('ouverte'));
+    action.textContent = resume ? 'Modifier' : 'Remplir';
+  }
+
+  var CALENDRIER = '<svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>';
+
+  function majTout() {
+    var f = document.getElementById('dossier-form');
+    if (!f) return;
+    var faits = 0;
+    PERSONNES.forEach(function (p, i) {
+      var li = zone.querySelector('[data-ligne="' + p.role + '"]');
+      var g = genreDe(f, p.role);
+      var prenom = f.elements[p.role + '_prenom'].value.trim();
+      var nom = p.nom ? f.elements[p.role + '_nom'].value.trim() : '';
+      var complete = personneComplete(f, p);
+      if (complete) faits++;
+      majLigne(f, li, complete, g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0],
+        (prenom + ' ' + nom).trim(),
+        { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) });
+      if (!photos[p.role]) casephoto(p.role, true); // l'initiale du grand rond suit le prénom
+    });
+    var date = f.elements.wedding_date.value;
+    if (date) faits++;
+    majLigne(f, zone.querySelector('[data-ligne="date"]'), !!date, 'Date du mariage', date ? dateLongue(date) : '',
+      { svg: CALENDRIER, plein: false });
+    var badge = document.getElementById('dossier-badge');
+    if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
+  }
+
+  function dateLongue(d) {
+    return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   // ---------- Photos (même recadrage que l'admin) ----------
@@ -146,7 +247,7 @@
     var f = document.getElementById('dossier-form');
     var bloque = f.dataset.bloque === '1';
     slot.textContent = '';
-    var rond = el('div', 'w-20 h-20 rounded-full bg-white border border-line overflow-hidden flex items-center justify-center text-2xl text-lin-600');
+    var rond = el('div', 'w-24 h-24 rounded-full bg-white border border-line overflow-hidden flex items-center justify-center text-2xl text-lin-600');
     if (photos[role]) {
       var img = el('img', 'w-full h-full object-cover');
       img.src = photos[role]; img.alt = 'Photo choisie';
@@ -162,14 +263,14 @@
     input.type = 'file'; input.accept = 'image/*'; input.tabIndex = -1;
     input.addEventListener('change', function () { if (input.files[0]) chargerPhoto(role, input.files[0]); });
     slot.appendChild(input);
-    var lien = el('button', 'text-sm text-accent-text underline underline-offset-4', photos[role] ? 'Changer' : 'Ajouter une photo');
+    var lien = el('button', 'whitespace-nowrap text-sm text-accent-text underline underline-offset-4', photos[role] ? 'Changer' : 'Ajouter une photo');
     lien.type = 'button';
     lien.addEventListener('click', function () { input.click(); });
     slot.appendChild(lien);
     if (photos[role]) {
       var retirer = el('button', 'text-sm text-ink-soft underline underline-offset-4', 'Retirer');
       retirer.type = 'button';
-      retirer.addEventListener('click', function () { delete photos[role]; casephoto(role); });
+      retirer.addEventListener('click', function () { delete photos[role]; casephoto(role); majTout(); });
       slot.appendChild(retirer);
     }
   }
@@ -188,6 +289,7 @@
       URL.revokeObjectURL(url);
       photos[role] = c.toDataURL('image/jpeg', 0.85);
       casephoto(role);
+      majTout();
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
@@ -218,6 +320,7 @@
     var badge = document.getElementById('dossier-badge');
     badge.className = 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold ' + e.classes;
     badge.textContent = e.badge;
+    badge.dataset.etat = nom;
     var f = document.getElementById('dossier-form');
     var bloque = nom === 'passe';
     f.dataset.bloque = bloque ? '1' : '';
@@ -226,6 +329,8 @@
     bouton.classList.toggle('hidden', bloque);
     bouton.textContent = nom === 'remplir' ? 'Envoyer le dossier' : 'Envoyer les modifications';
     PERSONNES.forEach(function (p) { casephoto(p.role); });
+    if (bloque) ouvrir(null);
+    majTout();
   }
 
   function remplir(envoi) {
@@ -238,9 +343,6 @@
       Array.prototype.forEach.call(f.querySelectorAll('input[name="' + p.role + '_genre"]'), function (r) {
         r.checked = r.value === d[p.role + '_genre'];
       });
-      majTitre(f.querySelector('[data-role="' + p.role + '"]'), p);
-      // L'initiale suit le prénom tant qu'il n'y a pas de photo.
-      f.elements[p.role + '_prenom'].addEventListener('input', function () { if (!photos[p.role]) casephoto(p.role); });
     });
     f.elements.wedding_date.value = d.wedding_date || commande.wedding_date || '';
   }
@@ -251,13 +353,13 @@
       var p = PERSONNES[i];
       var t = p.titre[0];
       if (!f.querySelector('input[name="' + p.role + '_genre"]:checked'))
-        return ['Choisissez « Homme » ou « Femme » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]')];
-      if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom']];
-      if (p.nom && !f.elements[p.role + '_nom'].value.trim()) return ['Il manque le nom de ' + t + '.', f.elements[p.role + '_nom']];
+        return ['Choisissez « Homme » ou « Femme » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]'), p.role];
+      if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom'], p.role];
+      if (p.nom && !f.elements[p.role + '_nom'].value.trim()) return ['Il manque le nom de ' + t + '.', f.elements[p.role + '_nom'], p.role];
     }
-    if (!f.elements.wedding_date.value) return ['Il manque la date du mariage.', f.elements.wedding_date];
+    if (!f.elements.wedding_date.value) return ['Il manque la date du mariage.', f.elements.wedding_date, 'date'];
     if (f.elements.wedding_date.value < aujourdhui())
-      return ['Cette date est déjà passée. Une petite faute de frappe ?', f.elements.wedding_date];
+      return ['Cette date est déjà passée. Une petite faute de frappe ?', f.elements.wedding_date, 'date'];
     return null;
   }
 
@@ -265,7 +367,7 @@
     e.preventDefault();
     var f = e.target;
     var probleme = verifier(f);
-    if (probleme) { message(probleme[0], true); probleme[1].focus(); return; }
+    if (probleme) { ouvrir(probleme[2]); message(probleme[0], true); probleme[1].focus(); return; }
     var data = { wedding_date: f.elements.wedding_date.value };
     PERSONNES.forEach(function (p) {
       data[p.role + '_prenom'] = f.elements[p.role + '_prenom'].value.trim();
@@ -279,6 +381,7 @@
       var envoi = { data: data, photos: photos, at: new Date().toISOString() };
       try { localStorage.setItem(cle(), JSON.stringify(envoi)); } catch (err) { /* aperçu : tant pis */ }
       bouton.disabled = false;
+      ouvrir(null);
       afficherEtat(etat(envoi));
       message('Dossier envoyé, merci ! On vous prévient s’il manque quelque chose.', false);
       zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
