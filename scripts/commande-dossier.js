@@ -107,7 +107,7 @@
       if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
       champs.appendChild(noms);
       // Le jeu a seulement besoin de savoir s'il écrit « il » ou « elle » (h / f, comme dans l'admin) : on ne demande que ça.
-      var bloc = el('div', 'grid gap-2');
+      var bloc = el('div', 'flex flex-wrap items-center gap-x-3 gap-y-2'); // question et boutons sur la même ligne (passent dessous si trop étroit)
       var question = el('p', 'text-sm font-semibold');
       question.id = 'dossier-q-' + p.role;
       question.dataset.question = '';
