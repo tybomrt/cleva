@@ -58,7 +58,8 @@
   function ligne(cle, rendrePanneau) {
     var li = el('li');
     li.dataset.ligne = cle;
-    var tete = el('div', 'flex items-center gap-4 p-4 sm:px-6');
+    // Toute la tête de ligne ouvre / ferme ; le chevron pivote quand la ligne est ouverte.
+    var tete = el('div', 'flex items-center gap-4 p-4 sm:px-6 cursor-pointer');
     var avatar = el('span', 'shrink-0 w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-semibold');
     avatar.dataset.avatar = '';
     avatar.setAttribute('aria-hidden', 'true');
@@ -75,12 +76,16 @@
     ok.dataset.ok = '';
     ok.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg>';
     tete.appendChild(ok);
-    var action = el('button', 'shrink-0 text-sm text-accent-text underline underline-offset-4');
+    var action = el('button', 'shrink-0 -m-2 p-2 rounded-full text-ink-soft hover:text-ink transition-colors');
     action.type = 'button';
     action.dataset.action = '';
     action.setAttribute('aria-expanded', 'false');
-    action.addEventListener('click', function () { ouvrir(li.classList.contains('ouverte') ? null : cle); });
+    action.innerHTML = '<svg class="h-5 w-5 transition-transform" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
     tete.appendChild(action);
+    tete.addEventListener('click', function () {
+      if (zone.querySelector('form').dataset.bloque === '1') return;
+      ouvrir(li.classList.contains('ouverte') ? null : cle);
+    });
     li.appendChild(tete);
 
     var panneau = el('div', 'hidden px-4 sm:px-6 pb-6');
@@ -206,8 +211,11 @@
     }
     var action = li.querySelector('[data-action]');
     var bloque = f.dataset.bloque === '1';
-    action.classList.toggle('hidden', bloque || li.classList.contains('ouverte'));
-    action.textContent = resume ? 'Modifier' : 'Remplir';
+    var ouverte = li.classList.contains('ouverte');
+    action.classList.toggle('hidden', bloque);
+    action.querySelector('svg').classList.toggle('rotate-180', ouverte);
+    action.setAttribute('aria-label', (ouverte ? 'Fermer : ' : (resume ? 'Modifier : ' : 'Remplir : ')) + titre);
+    li.querySelector('div').classList.toggle('cursor-pointer', !bloque);
   }
 
   var CALENDRIER = '<svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>';
