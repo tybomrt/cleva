@@ -18,6 +18,21 @@
   var MEMOIRE = 'cleva-commande-test';
 
   function el(id) { return document.getElementById(id); }
+
+  // Carte de suivi repliable, sur mobile seulement (grand écran : toujours dépliée).
+  var GRAND = window.matchMedia('(min-width: 1024px)');
+  function plierSuivi(plie) {
+    el('commande-suivi-corps').classList.toggle('max-lg:hidden', plie);
+    el('commande-r-resume').classList.toggle('max-lg:block', plie);
+    el('commande-suivi-chevron').classList.toggle('rotate-180', !plie);
+    el('commande-suivi-bouton').setAttribute('aria-expanded', String(!plie));
+  }
+  el('commande-suivi-bouton').addEventListener('click', function () {
+    if (GRAND.matches) return;
+    plierSuivi(el('commande-suivi-bouton').getAttribute('aria-expanded') === 'true');
+  });
+  // Envoyé par commande-dossier.js à l'arrivée : true s'il reste des infos de jeu à remplir.
+  document.addEventListener('suivi:plier', function (ev) { plierSuivi(!!ev.detail); });
   function erreur(texte) {
     message.textContent = texte;
     message.classList.toggle('hidden', !texte);
@@ -84,12 +99,14 @@
         q.textContent = texte;
         q.classList.toggle('hidden', !texte);
       }
-      if (i === rang) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      if (i === rang) { li.setAttribute('aria-current', 'step'); el('commande-r-resume').textContent = nom.textContent; }
+      else li.removeAttribute('aria-current');
     });
     var suivi = el('commande-r-suivi');
     var lien = o.status === 'SENT' && /^https:\/\//.test(o.tracking_url || '') ? o.tracking_url : '';
     suivi.href = lien || '#';
     suivi.classList.toggle('hidden', !lien);
+    plierSuivi(false); // dépliée par défaut ; commande-dossier.js la replie s'il reste des infos de jeu à remplir
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
     document.dispatchEvent(new CustomEvent('commande:affichee', { detail: o }));

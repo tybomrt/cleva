@@ -549,6 +549,8 @@
     remplir(envoi);
     afficherEtat(etat(envoi));
     majBannieres(document.getElementById('dossier-form'), true); // la bannière se décide ici, à l'arrivée seulement
+    // Mobile : la carte de suivi se replie s'il reste des infos de jeu à remplir (même décision que la bannière).
+    document.dispatchEvent(new CustomEvent('suivi:plier', { detail: !!banniereAffichee }));
     zone.classList.remove('hidden');
     document.getElementById('commande-resultat').classList.add(DEUX_COLONNES);
   });
