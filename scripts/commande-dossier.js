@@ -43,12 +43,22 @@
 
   // ---------- Construction ----------
 
-  function champ(label, name, attrs) {
+  // Astérisque des champs obligatoires (expliqué sous le sous-titre du dossier).
+  function etoile() {
+    var e = el('span', 'text-accent-text', ' *');
+    e.setAttribute('aria-hidden', 'true');
+    return e;
+  }
+
+  function champ(label, name, attrs, obligatoire) {
     var l = el('label', 'block');
-    l.appendChild(el('span', 'block text-sm font-semibold', label));
+    var titre = el('span', 'block text-sm font-semibold', label);
+    if (obligatoire) titre.appendChild(etoile());
+    l.appendChild(titre);
     var i = el('input', 'mt-1 w-full rounded-xl border border-line-strong bg-white px-4 h-12 text-base focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-lin-100');
     i.name = name;
     for (var k in attrs) i.setAttribute(k, attrs[k]);
+    if (obligatoire) i.setAttribute('aria-required', 'true');
     l.appendChild(i);
     return l;
   }
@@ -105,8 +115,9 @@
     return function (panneau) {
       var champs = el('div', 'grid gap-4 min-w-0');
       var noms = el('div', p.nom ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3 sm:max-w-xs');
-      noms.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
-      if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
+      var oblig = p.groupe === 'maries'; // mariés obligatoires ; témoins facultatifs
+      noms.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }, oblig));
+      if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }, oblig));
       champs.appendChild(noms);
       // Photo : un simple champ avec bouton. Elle s'affiche dans la pastille de la ligne (pas de second aperçu ici).
       var photo = el('div', 'flex flex-wrap items-center gap-x-3 gap-y-2');
@@ -137,7 +148,7 @@
 
   function panneauDate(panneau) {
     var d = el('div', 'sm:max-w-xs');
-    d.appendChild(champ('Date du mariage', 'wedding_date', { type: 'date' }));
+    d.appendChild(champ('Date du mariage', 'wedding_date', { type: 'date' }, true));
     panneau.appendChild(d);
   }
 
@@ -151,6 +162,11 @@
     tete.appendChild(badge);
     zone.appendChild(tete);
     zone.appendChild(el('p', 'mt-2 text-ink-soft', 'Ces informations sont utilisées pendant l’escape game.'));
+    var legende = el('p', 'mt-1 text-sm text-ink-soft');
+    legende.appendChild(document.createTextNode('Les champs marqués d’un'));
+    legende.appendChild(etoile());
+    legende.appendChild(document.createTextNode(' sont obligatoires.'));
+    zone.appendChild(legende);
 
     var f = el('form', 'mt-6');
     f.id = 'dossier-form';
@@ -240,11 +256,14 @@
       var nom = p.nom ? f.elements[p.role + '_nom'].value.trim() : '';
       var complete = personneComplete(f, p);
       if (complete) faits++;
-      majLigne(f, li, complete, g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0],
+      majLigne(f, li, complete, (g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0]) + (p.groupe === 'temoins' ? ' · facultatif' : ''),
         (prenom + ' ' + nom).trim(),
         { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) });
-      li.querySelector('[data-question]').textContent = 'Dans le jeu, on parle ' +
-        (!prenom ? 'de cette personne' : (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(prenom) ? 'd’' : 'de ') + prenom) + ' avec :'; // d’Alex, de Camille
+      var q = li.querySelector('[data-question]');
+      q.textContent = 'Dans le jeu, on parle ' +
+        (!prenom ? 'de cette personne' : (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(prenom) ? 'd’' : 'de ') + prenom) + ' avec'; // d’Alex, de Camille
+      if (p.groupe === 'maries') q.appendChild(etoile());
+      q.appendChild(document.createTextNode(' :'));
     });
     var date = f.elements.wedding_date.value;
     if (date) faits++;
