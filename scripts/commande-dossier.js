@@ -294,7 +294,7 @@
       var deuxVides = PERSONNES.every(function (p) { return p.groupe !== 'maries' || !f.elements[p.role + '_prenom'].value.trim(); });
       if (maries.length) manque.push(deuxVides ? 'les infos des mariés' : 'des infos sur ' + liste(maries));
       zoneB.appendChild(banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900',
-        'Information de jeu manquante',
+        'Informations de jeu manquantes',
         'Il manque ' + liste(manque) + '. Sans ces informations, vos invités ne pourront pas accéder aux plateformes du jeu, et donc pas jouer.'));
     }
     var generique = [];
