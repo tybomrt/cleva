@@ -301,10 +301,9 @@
     if (temoins.length) generique.push(temoins.length === 2 ? 'les deux témoins' : temoins[0]);
     if (sansPhoto.length) generique.push(sansPhoto.length === 1 ? 'la photo ' + de(sansPhoto[0]) : 'les photos ' + de(liste(sansPhoto)));
     if (generique.length) {
-      var quoi = temoins.length ? 'des prénoms et des photos génériques' : 'des photos génériques';
       zoneB.appendChild(banniere(INFO, 'border-amber-200 bg-amber-50 text-amber-900',
         'Toutes les infos ne sont pas remplies',
-        'Il manque ' + liste(generique) + '. Pas de panique : le jeu utilisera ' + quoi + ' à la place.'));
+        'Il manque ' + liste(generique) + '. Sans ces informations, le jeu utilisera des données génériques à la place.'));
     }
   }
 
