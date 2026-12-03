@@ -9,7 +9,7 @@
   var TEXTES = {
     TO_PREPARE: ['Commande bien reçue', 'On l’a dans nos tablettes. Prochaine étape : on prépare vos boîtes.'],
     PREPARING: ['On prépare vos boîtes', 'Énigmes, cadenas, petites attentions : tout est en train d’être assemblé avec soin.'],
-    SENT: ['C’est parti !', 'Vos boîtes ont quitté l’atelier. Plus qu’à les cacher des futurs joueurs.'],
+    SENT: ['C’est parti !', 'Vos boîtes ont quitté le studio'],
   };
   var ERREURS = {
     none: 'On ne trouve pas cette commande. Vérifiez le numéro (dans le mail qu’on vous a envoyé) et l’e-mail utilisé pour payer.',
