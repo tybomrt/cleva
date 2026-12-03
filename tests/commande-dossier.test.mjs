@@ -155,3 +155,16 @@ test('admin : un dossier client sans témoins reste modifiable', async () => {
   assert.equal(r.w.temoin2_genre, null);
   assert.equal(validateWedding({ ...MARIES, temoin1_prenom: 'Sam' }, TODAY).ok, false); // prénom sans genre
 });
+
+test('validation : emojis, chiffres et symboles refusés dans les prénoms et noms', () => {
+  for (const [champ, v] of [['marie1_prenom', 'Camille🤭'], ['marie2_nom', 'Martin2'], ['marie1_nom', 'Du@pont'], ['temoin1_prenom', 'Sam ✨']]) {
+    const r = validateClientDossier({ ...MARIES, temoin1_genre: 'h', [champ]: v }, TODAY);
+    assert.equal(r.ok, false, v);
+    assert.match(r.error, /lettres/, v);
+  }
+});
+
+test('validation : accents, tirets, apostrophes et espaces acceptés', () => {
+  const r = validateClientDossier({ ...MARIES, marie1_prenom: 'Jean-Éric', marie1_nom: 'D’Artagnan', marie2_nom: "Le Floc'h", temoin1_prenom: 'Zoë Anaïs', temoin1_genre: 'f' }, TODAY);
+  assert.equal(r.ok, true, r.error);
+});

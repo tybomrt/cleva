@@ -448,6 +448,11 @@
     f.elements.wedding_date.value = d.wedding_date || commande.wedding_date || '';
   }
 
+  // Prénoms et noms : lettres (accents compris), espaces, tirets, apostrophes ; pas d'emoji ni de symbole, pour que les
+  // mariés puissent les retaper à l'entrée du jeu. Même règle sur le serveur (api/_lib/client-dossier.mjs).
+  var NOM_RE = /^[\p{L}\p{M}][\p{L}\p{M} '’\-]*$/u;
+  function nomInvalide(v) { return !!v && !NOM_RE.test(v); }
+
   // Tous les problèmes du formulaire : [{ role, name, msg }] (name = nom du champ, ou role + '_genre' pour il / elle).
   function erreurs(f) {
     var liste = [];
@@ -458,8 +463,13 @@
       var t = p.titre[0];
       // Témoins facultatifs (prénoms génériques à la place) ; mais un prénom donné demande « il » ou « elle ».
       if (p.groupe === 'temoins' && !f.elements[p.role + '_prenom'].value.trim()) return;
-      if (!f.elements[p.role + '_prenom'].value.trim()) liste.push({ role: p.role, name: p.role + '_prenom', msg: 'Il manque le prénom de ' + t + '.' });
-      if (p.nom && !f.elements[p.role + '_nom'].value.trim()) liste.push({ role: p.role, name: p.role + '_nom', msg: 'Il manque le nom de ' + t + '.' });
+      var prenom = f.elements[p.role + '_prenom'].value.trim();
+      var nom = p.nom ? f.elements[p.role + '_nom'].value.trim() : '';
+      var signes = ' : des lettres seulement (accents, tirets et apostrophes acceptés).';
+      if (!prenom) liste.push({ role: p.role, name: p.role + '_prenom', msg: 'Il manque le prénom de ' + t + '.' });
+      else if (nomInvalide(prenom)) liste.push({ role: p.role, name: p.role + '_prenom', msg: 'Prénom de ' + t + signes });
+      if (p.nom && !nom) liste.push({ role: p.role, name: p.role + '_nom', msg: 'Il manque le nom de ' + t + '.' });
+      else if (nomInvalide(nom)) liste.push({ role: p.role, name: p.role + '_nom', msg: 'Nom de ' + t + signes });
       if (!genreDe(f, p.role)) liste.push({ role: p.role, name: p.role + '_genre', msg: 'Choisissez « il » ou « elle » pour ' + t + '.' });
     });
     return liste;
