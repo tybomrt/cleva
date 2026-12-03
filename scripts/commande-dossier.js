@@ -131,7 +131,9 @@
 
   function construire() {
     zone.textContent = '';
-    var tete = el('div', 'flex flex-wrap items-center gap-3');
+    // Grand écran : même hauteur que le titre de la carte de suivi = bordure 1 px + p-8 + 8 px dont la colonne de gauche
+    // descend d'office (collante à 296 px alors qu'elle commence à 288 px).
+    var tete = el('div', 'flex flex-wrap items-center gap-3 lg:pt-[41px]');
     tete.appendChild(el('h2', 'font-display text-3xl', 'Le dossier de jeu'));
     var badge = el('span', 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold');
     badge.id = 'dossier-badge';
