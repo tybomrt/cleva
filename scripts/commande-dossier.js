@@ -161,7 +161,6 @@
     badge.id = 'dossier-badge';
     tete.appendChild(badge);
     zone.appendChild(tete);
-    zone.appendChild(el('p', 'mt-2 text-ink-soft', 'Ces informations sont utilisées pendant l’escape game.'));
 
     var f = el('form', 'mt-6');
     f.id = 'dossier-form';
