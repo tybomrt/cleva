@@ -1,15 +1,11 @@
 // Page « Suivre ma commande » : formulaire du dossier de jeu (prénoms, noms, genres, photos des mariés et des témoins).
-// INTERFACE SEULEMENT pour l'instant : l'envoi est simulé (gardé dans ce navigateur), rien ne part au serveur.
-// Le bloc reste donc caché sur le site en ligne ; il s'affiche en local, ou avec ?dossier=apercu.
+// « Sauvegarder » envoie tout à /api/commande (avec le numéro et l'e-mail, revérifiés par le serveur) : le mariage est
+// enregistré dans la base des dossiers, reconnu aussitôt par le jeu et visible dans l'administration.
 // Aucune vérification à la main : ce qui est sauvegardé part tel quel dans le jeu. Deux états seulement : à remplir
 // (badge « X / 5 rempli ») et mariage passé (verrouillé). Affiché par l'événement « commande:affichee » (scripts/commande.js).
 (function () {
   var zone = document.getElementById('dossier');
   if (!zone) return;
-  var params = new URLSearchParams(location.search);
-  var mode = params.get('dossier');
-  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (!local && mode !== 'apercu') return;
 
   // Grand écran : suivi à gauche, dossier à droite (seulement quand le dossier est là).
   var DEUX_COLONNES = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]';
@@ -28,6 +24,7 @@
 
 
   var commande = null;
+  var auth = null; // { numero, email } de la commande affichée
   var photos = {}; // rôle → data URL JPEG (ou absent)
 
   function el(tag, classes, text) {
@@ -36,8 +33,6 @@
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function cle() { return 'cleva-dossier-apercu:' + commande.number; }
-  function lire() { try { return JSON.parse(localStorage.getItem(cle())); } catch (e) { return null; } }
   function aujourdhui() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); } // AAAA-MM-JJ
 
   // ---------- Construction ----------
@@ -415,6 +410,7 @@
   }
 
   function etat(envoi) {
+    if (envoi && envoi.locked) return 'passe';
     var date = (envoi && envoi.data.wedding_date) || commande.wedding_date;
     if (date && date < aujourdhui()) return 'passe';
     return 'remplir';
@@ -530,22 +526,39 @@
     });
     var bouton = document.getElementById('dossier-bouton');
     bouton.disabled = true;
-    // Simulation de l'envoi : un court délai, puis rangé dans ce navigateur.
-    setTimeout(function () {
-      var envoi = { data: data, photos: photos, at: new Date().toISOString() };
-      try { localStorage.setItem(cle(), JSON.stringify(envoi)); } catch (err) { /* aperçu : tant pis */ }
+    bouton.textContent = 'Sauvegarde…';
+    function fin(titre, texte, erreur) {
       bouton.disabled = false;
-      ouvrir(null);
-      afficherEtat(etat(envoi));
-      message('Dossier sauvegardé', 'Vous pouvez revenir le modifier quand vous voulez.', false);
+      bouton.textContent = 'Sauvegarder';
+      message(titre, texte, erreur);
       zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 600);
+    }
+    fetch('/api/commande', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numero: auth.numero, email: auth.email, dossier: data, photos: photos }),
+    })
+      .then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); })
+      .then(function (r) {
+        if (r.status === 'ok' && r.dossier) {
+          ouvrir(null);
+          remplir(r.dossier);
+          afficherEtat(etat(r.dossier));
+          return fin('Dossier sauvegardé', 'C’est dans le jeu. Vous pouvez revenir le modifier quand vous voulez.', false);
+        }
+        if (r.status === 'invalid') return fin('Pas encore sauvegardé', r.error, true);
+        if (r.status === 'locked') { afficherEtat('passe'); return fin('Plus modifiable', 'Le mariage est passé : le dossier est verrouillé.', true); }
+        if (r.status === 'wait') return fin('Pas encore sauvegardé', 'Beaucoup de sauvegardes d’un coup : réessayez dans 10 minutes.', true);
+        fin('Pas encore sauvegardé', 'Petit souci de notre côté. Réessayez dans un instant, ou écrivez-nous à contact@cleva-games.fr.', true);
+      })
+      .catch(function () { fin('Pas encore sauvegardé', 'Pas de connexion ? Vérifiez votre réseau et réessayez.', true); });
   }
 
   document.addEventListener('commande:affichee', function (ev) {
-    commande = ev.detail;
+    commande = ev.detail.order;
+    auth = ev.detail.auth;
     construire();
-    var envoi = lire();
+    var envoi = ev.detail.dossier; // { data, photos, locked } ou null
     remplir(envoi);
     afficherEtat(etat(envoi));
     majBannieres(document.getElementById('dossier-form'), true); // la bannière se décide ici, à l'arrivée seulement
@@ -561,5 +574,6 @@
     document.getElementById('dossier-bannieres').textContent = '';
     banniereAffichee = null;
     commande = null;
+    auth = null;
   });
 })();

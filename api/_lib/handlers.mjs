@@ -14,11 +14,11 @@ export function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-export async function readBody(req) {
+export async function readBody(req, maxBytes = 4000) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch (e) { return {}; } }
   let raw = '';
-  for await (const chunk of req) { raw += chunk; if (raw.length > 4000) break; }
+  for await (const chunk of req) { raw += chunk; if (raw.length > maxBytes) break; }
   try { return JSON.parse(raw); } catch (e) { return {}; }
 }
 

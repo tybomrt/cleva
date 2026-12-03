@@ -38,6 +38,13 @@ ALTER TABLE weddings ADD COLUMN IF NOT EXISTS marie2_genre text CHECK (marie2_ge
 ALTER TABLE weddings ADD COLUMN IF NOT EXISTS temoin1_genre text CHECK (temoin1_genre IN ('f', 'h'));
 ALTER TABLE weddings ADD COLUMN IF NOT EXISTS temoin2_genre text CHECK (temoin2_genre IN ('f', 'h'));
 
+-- Migration (décembre 2026) : dossier rempli par le client sur /commande. Le mariage est relié à sa commande
+-- (vide = ajouté dans l'admin) ; les témoins sont facultatifs (vides = prénoms et photos du jeu par défaut).
+ALTER TABLE weddings ADD COLUMN IF NOT EXISTS order_number text;
+CREATE UNIQUE INDEX IF NOT EXISTS weddings_order_number_idx ON weddings (order_number);
+ALTER TABLE weddings ALTER COLUMN temoin1_prenom DROP NOT NULL;
+ALTER TABLE weddings ALTER COLUMN temoin2_prenom DROP NOT NULL;
+
 CREATE TABLE IF NOT EXISTS wedding_photos (
   wedding_id  text NOT NULL REFERENCES weddings(id) ON DELETE CASCADE,
   role        text NOT NULL CHECK (role IN ('marie1', 'marie2', 'temoin1', 'temoin2')),

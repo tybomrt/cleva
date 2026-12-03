@@ -12,9 +12,9 @@
     error: 'Petit souci de notre côté. Réessayez dans un instant, ou écrivez-nous à contact@cleva-games.fr.',
   };
 
-  // Environnement de test (local, ou ?dossier=… dans l'adresse) : la dernière commande affichée est retenue, pour ne
-  // pas revenir au formulaire à chaque rechargement. Jamais sur le site en ligne.
-  var TEST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has('dossier');
+  // Environnement de test (local seulement) : le numéro et l'e-mail de la dernière commande
+  // affichée sont retenus, pour ne pas revenir au formulaire à chaque rechargement. Jamais sur le site en ligne.
+  var TEST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var MEMOIRE = 'cleva-commande-test';
 
   function el(id) { return document.getElementById(id); }
@@ -64,7 +64,9 @@
     return x;
   }
 
-  function afficher(o) {
+  // o : la commande ; dossier : le dossier de jeu sauvegardé (ou null) ; auth : { numero, email }, gardés en mémoire
+  // pour les sauvegardes du dossier (le serveur les revérifie à chaque fois).
+  function afficher(o, dossier, auth) {
     o = avecExemples(o);
     // Le numéro ne se coupe jamais au tiret (mobile).
     var titre = el('commande-titre');
@@ -119,8 +121,25 @@
     plierSuivi(false); // dépliée par défaut ; commande-dossier.js la replie s'il reste des infos de jeu à remplir
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
-    document.dispatchEvent(new CustomEvent('commande:affichee', { detail: o }));
-    if (TEST) try { localStorage.setItem(MEMOIRE, JSON.stringify(o)); } catch (e) { /* tant pis */ }
+    document.dispatchEvent(new CustomEvent('commande:affichee', { detail: { order: o, dossier: dossier || null, auth: auth } }));
+    if (TEST) try { localStorage.setItem(MEMOIRE, JSON.stringify(auth)); } catch (e) { /* tant pis */ }
+  }
+
+  function chercher(auth) {
+    erreur('');
+    bouton.disabled = true;
+    fetch('/api/commande', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(auth),
+    })
+      .then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); })
+      .then(function (data) {
+        if (data.status === 'ok') afficher(data.order, data.dossier, auth);
+        else erreur(ERREURS[data.status] || ERREURS.error);
+      })
+      .catch(function () { erreur(ERREURS.error); })
+      .then(function () { bouton.disabled = false; });
   }
 
   form.addEventListener('submit', function (e) {
@@ -128,20 +147,7 @@
     var numero = form.numero.value.trim();
     var email = form.email.value.trim();
     if (!numero || !email) return erreur('Il nous faut le numéro de commande et l’e-mail.');
-    erreur('');
-    bouton.disabled = true;
-    fetch('/api/commande', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ numero: numero, email: email }),
-    })
-      .then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); })
-      .then(function (data) {
-        if (data.status === 'ok') afficher(data.order);
-        else erreur(ERREURS[data.status] || ERREURS.error);
-      })
-      .catch(function () { erreur(ERREURS.error); })
-      .then(function () { bouton.disabled = false; });
+    chercher({ numero: numero, email: email });
   });
 
   el('commande-autre').addEventListener('click', function () {
@@ -158,6 +164,6 @@
   if (TEST) {
     var retenue = null;
     try { retenue = JSON.parse(localStorage.getItem(MEMOIRE)); } catch (e) { /* rien */ }
-    if (retenue && retenue.number) afficher(retenue);
+    if (retenue && retenue.numero && retenue.email) chercher(retenue);
   }
 })();

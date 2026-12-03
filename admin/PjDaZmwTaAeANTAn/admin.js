@@ -160,7 +160,9 @@
     head.appendChild(faces(w));
     var t = el('div');
     t.appendChild(el('h3', 'card-names', names(w)));
-    t.appendChild(el('p', 'card-witnesses', 'Témoins : ' + w.temoin1_prenom + ' et ' + w.temoin2_prenom));
+    var temoins = [w.temoin1_prenom, w.temoin2_prenom].filter(Boolean);
+    t.appendChild(el('p', 'card-witnesses', (temoins.length ? 'Témoins : ' + temoins.join(' et ') : 'Témoins : ceux du jeu par défaut') +
+      (w.order_number ? ' · rempli par le client (' + w.order_number + ')' : '')));
     head.appendChild(t);
     return head;
   }
@@ -168,7 +170,7 @@
   function activeCard(w) {
     var card = el('article', 'card');
     card.appendChild(cardHead(w));
-    if (!w.marie1_genre || !w.marie2_genre || !w.temoin1_genre || !w.temoin2_genre) {
+    if (!w.marie1_genre || !w.marie2_genre || (w.temoin1_prenom && !w.temoin1_genre) || (w.temoin2_prenom && !w.temoin2_genre)) {
       card.appendChild(el('p', 'card-todo', 'Genre à préciser : ouvre la fiche pour que les textes du jeu soient bien accordés.'));
     }
     var dates = el('ul', 'card-dates');
@@ -418,7 +420,7 @@
     $('expiry-block').hidden = archived;
     $('archive-now').hidden = !w || archived;
     ['marie1_prenom', 'marie1_nom', 'marie2_prenom', 'marie2_nom', 'temoin1_prenom', 'temoin2_prenom'].forEach(function (k) {
-      form.elements[k].value = w ? w[k] : '';
+      form.elements[k].value = w && w[k] ? w[k] : '';
     });
     GENRES.forEach(function (g) {
       form.querySelectorAll('input[name="' + g + '"]').forEach(function (i) { i.checked = !!w && w[g] === i.value; });

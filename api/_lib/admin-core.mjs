@@ -79,11 +79,14 @@ export function validateWedding(input, today) {
   const w = {};
   for (const f of FIELDS) {
     const v = typeof b[f] === 'string' ? b[f].trim().replace(/\s+/g, ' ') : '';
+    // Témoins facultatifs (dossiers remplis par les clients) : vides = prénom et photo du jeu par défaut.
+    if (!v && f.startsWith('temoin')) { w[f] = null; continue; }
     if (!v) return { ok: false, error: 'Il manque ' + LABELS[f] + '.' };
     if (v.length > MAX_LEN) return { ok: false, error: 'C’est un peu long pour ' + LABELS[f] + ' (60 caractères maximum).' };
     w[f] = v;
   }
   for (const f of GENRE_FIELDS) {
+    if (f.startsWith('temoin') && !w[f.replace('_genre', '_prenom')]) { w[f] = null; continue; }
     if (b[f] !== 'f' && b[f] !== 'h') return { ok: false, error: 'Choisis « homme » ou « femme » pour ' + GENRE_LABELS[f] + '.' };
     w[f] = b[f];
   }
