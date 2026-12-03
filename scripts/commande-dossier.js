@@ -162,11 +162,6 @@
     tete.appendChild(badge);
     zone.appendChild(tete);
     zone.appendChild(el('p', 'mt-2 text-ink-soft', 'Ces informations sont utilisées pendant l’escape game.'));
-    var legende = el('p', 'mt-1 text-sm text-ink-soft');
-    legende.appendChild(document.createTextNode('Les champs marqués d’un'));
-    legende.appendChild(etoile());
-    legende.appendChild(document.createTextNode(' sont obligatoires.'));
-    zone.appendChild(legende);
 
     var f = el('form', 'mt-6');
     f.id = 'dossier-form';
@@ -176,6 +171,13 @@
     liste.appendChild(ligne('date', panneauDate));
     PERSONNES.forEach(function (p) { liste.appendChild(ligne(p.role, panneauPersonne(p))); });
     f.appendChild(liste);
+
+    // Légende des astérisques : sous la liste, juste au-dessus de « Sauvegarder ».
+    var legende = el('p', 'mt-3 text-sm text-ink-soft');
+    legende.appendChild(document.createTextNode('Les champs marqués d’un'));
+    legende.appendChild(etoile());
+    legende.appendChild(document.createTextNode(' sont obligatoires.'));
+    f.appendChild(legende);
 
     var msg = el('div', 'mt-4 empty:hidden'); // bannière de retour (sauvegardé / il manque…), même composant que celles du haut
     msg.id = 'dossier-message';
