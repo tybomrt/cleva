@@ -46,6 +46,15 @@ export async function getPhoto(id, role) {
   return { jpeg: Buffer.from(rows[0].b64, 'base64'), expires_at: rows[0].expires_at, archived_on: rows[0].archived_on };
 }
 
+// Suivi de commande : la copie réduite écrite par cleva gestion (table order_status).
+export async function findOrder(number) {
+  const rows = await sql()(
+    'SELECT number, email_hash, status, wedding_date::text AS wedding_date, box_count FROM order_status WHERE number = $1',
+    [number],
+  );
+  return rows[0] || null;
+}
+
 // Essais : l'IP n'est jamais stockée en clair.
 export function ipHash(ip) {
   return createHash('sha256').update((process.env.DOSSIER_SALT || '') + '|' + ip).digest('base64url').slice(0, 32);

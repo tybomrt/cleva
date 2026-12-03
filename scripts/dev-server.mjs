@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dossierHandler, photoHandler, adminHandler, cronHandler } from '../api/_lib/live.mjs';
+import { dossierHandler, photoHandler, adminHandler, cronHandler, orderHandler } from '../api/_lib/live.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.PORT) || 4176;
@@ -28,6 +28,7 @@ createServer(async (req, res) => {
   if (path === '/api/photo') return photoHandler(req, res);
   if (path === '/api/admin') return adminHandler(req, res);
   if (path === '/api/cron-weddings') return cronHandler(req, res);
+  if (path === '/api/commande') return orderHandler(req, res);
 
   // Fichiers statiques, jamais de fichier caché (.env…) ni de sortie de la racine.
   let file = normalize(join(ROOT, path));
