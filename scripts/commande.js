@@ -50,7 +50,13 @@
 
   function afficher(o) {
     o = avecExemples(o);
-    el('commande-titre').textContent = 'Commande ' + o.number;
+    // Le numéro ne se coupe jamais au tiret (mobile).
+    var titre = el('commande-titre');
+    var num = document.createElement('span');
+    num.className = 'whitespace-nowrap';
+    num.textContent = o.number;
+    titre.textContent = 'Commande ';
+    titre.appendChild(num);
     el('commande-autre').classList.remove('hidden');
     el('commande-r-titre').textContent = TITRES[o.status] || TITRES.TO_PREPARE;
     var rang = ORDRE.indexOf(o.status);

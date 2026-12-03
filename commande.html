@@ -55,12 +55,16 @@
   </div>
 </div>
 
-  <main id="contenu" class="content-max pt-36 sm:pt-44 pb-20 min-h-[80vh]">
-    <h1 id="commande-titre" class="font-display text-4xl sm:text-5xl">Ma commande</h1>
-    <button id="commande-autre" type="button" class="mt-2 hidden text-accent-text underline underline-offset-4">Chercher une autre commande</button>
+  <main id="contenu" class="content-max pb-20 min-h-[80vh]">
+    <!-- Titre + « Chercher une autre commande » : restent visibles au défilement. Le fond blanc monte jusqu'en haut de
+         l'écran (derrière le header flottant) pour que rien ne défile au-dessus du titre. -->
+    <div id="commande-entete" class="sticky top-0 z-40 bg-white pt-[104px] sm:pt-[124px] pb-4">
+      <h1 id="commande-titre" class="font-display text-3xl sm:text-5xl">Ma commande</h1>
+      <button id="commande-autre" type="button" class="mt-2 hidden text-accent-text underline underline-offset-4">Chercher une autre commande</button>
+    </div>
 
     <!-- ===== Formulaire ===== -->
-    <form id="commande-form" class="mt-8 max-w-xl rounded-3xl bg-surface p-6 sm:p-8" novalidate>
+    <form id="commande-form" class="mt-4 max-w-xl rounded-3xl bg-surface p-6 sm:p-8" novalidate>
       <label for="commande-numero" class="block font-semibold">Numéro de commande</label>
       <input id="commande-numero" name="numero" type="text" required placeholder="CLV-2607G68J" autocomplete="off" autocapitalize="characters" spellcheck="false"
              class="mt-2 w-full rounded-xl border border-line-strong bg-white px-4 h-12 text-base uppercase placeholder:normal-case placeholder:text-lin-500 focus:outline-none focus:ring-2 focus:ring-primary" />
@@ -77,8 +81,8 @@
     <!-- ===== Résultat ===== -->
     <!-- Grand écran : suivi à gauche (reste visible au défilement), dossier de jeu à droite
          (les deux colonnes sont activées par scripts/commande-dossier.js quand le dossier s'affiche). -->
-    <section id="commande-resultat" class="mt-8 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
-      <div class="max-w-2xl lg:max-w-none lg:sticky lg:top-32">
+    <section id="commande-resultat" class="mt-4 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
+      <div class="max-w-2xl lg:max-w-none lg:sticky lg:top-[244px]">
       <div class="rounded-3xl bg-white border border-line-strong p-6 sm:p-8">
         <p id="commande-r-titre" class="font-display text-3xl"></p>
 
