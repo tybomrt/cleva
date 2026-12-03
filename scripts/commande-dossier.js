@@ -234,7 +234,7 @@
     var date = f.elements.wedding_date.value;
     if (date) faits++;
     majLigne(f, zone.querySelector('[data-ligne="date"]'), !!date, 'Date du mariage', date ? dateLongue(date) : '',
-      { svg: CALENDRIER, plein: false });
+      { svg: CALENDRIER, plein: !!date });
     var badge = document.getElementById('dossier-badge');
     if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
   }
