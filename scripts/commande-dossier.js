@@ -194,7 +194,9 @@
     var a = li.querySelector('[data-avatar]');
     a.textContent = '';
     a.className = 'shrink-0 w-12 h-12 rounded-full overflow-hidden flex items-center justify-center font-semibold ' +
-      (avatar.plein ? 'bg-primary text-white' : 'bg-white border-2 border-dashed border-line-strong text-ink-soft');
+      (avatar.plein ? 'bg-primary text-white'
+        : avatar.trait ? 'bg-white border-2 border-line-strong text-ink' // rempli, sans fond (date)
+        : 'bg-white border-2 border-dashed border-line-strong text-ink-soft'); // pointillés = pas encore rempli
     if (avatar.photo) {
       var img = el('img', 'w-full h-full object-cover');
       img.src = avatar.photo; img.alt = '';
@@ -234,7 +236,7 @@
     var date = f.elements.wedding_date.value;
     if (date) faits++;
     majLigne(f, zone.querySelector('[data-ligne="date"]'), !!date, 'Date du mariage', date ? dateLongue(date) : '',
-      { svg: CALENDRIER, plein: !!date });
+      { svg: CALENDRIER, trait: !!date });
     var badge = document.getElementById('dossier-badge');
     if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
   }
