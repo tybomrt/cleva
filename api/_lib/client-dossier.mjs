@@ -8,6 +8,11 @@ import { photoFromBase64 } from './jpeg.mjs';
 
 const T = { marie1: 'marié·e 1', marie2: 'marié·e 2', temoin1: 'témoin 1', temoin2: 'témoin 2' };
 
+// Prénoms et noms : lettres (accents compris), espaces, tirets, apostrophes. Pas d'emoji, de chiffre ni de symbole :
+// les mariés doivent pouvoir retaper leurs prénoms et noms pour entrer dans le jeu (« Retrouver le dossier »).
+// Même règle dans la page (scripts/commande-dossier.js).
+export const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} '’\-]*$/u;
+
 function clean(v) { return typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : ''; }
 
 // → { ok: true, w } (colonnes de weddings, témoins à null s'ils ne sont pas donnés) ou { ok: false, error }.
@@ -25,6 +30,8 @@ export function validateClientDossier(input, today) {
     const nom = marie ? clean(b[r + '_nom']) : '';
     if ([prenom, nom].some((v) => v.length > MAX_LEN)) return { ok: false, error: 'C’est un peu long pour ' + T[r] + ' (60 caractères maximum).' };
     if (!marie && !prenom) { w[r + '_prenom'] = null; w[r + '_genre'] = null; continue; }
+    if ([prenom, nom].some((v) => v && !NAME_RE.test(v)))
+      return { ok: false, error: 'Pour ' + T[r] + ', des lettres seulement (accents, tirets et apostrophes acceptés).' };
     if (!prenom) return { ok: false, error: 'Il manque le prénom de ' + T[r] + '.' };
     if (marie && !nom) return { ok: false, error: 'Il manque le nom de ' + T[r] + '.' };
     const g = b[r + '_genre'];
