@@ -156,7 +156,7 @@
     zone.textContent = '';
     // Grand écran : même hauteur que le titre de la carte de suivi (bordure 1 px + p-8).
     var tete = el('div', 'flex flex-wrap items-center gap-3 lg:pt-[33px]');
-    tete.appendChild(el('h2', 'font-display text-3xl', 'Le dossier de jeu'));
+    tete.appendChild(el('h2', 'font-display text-3xl', 'Personnaliser le jeu'));
     var badge = el('span', 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold');
     badge.id = 'dossier-badge';
     tete.appendChild(badge);
