@@ -96,7 +96,6 @@
     var lien = o.status === 'SENT' && /^https:\/\//.test(o.tracking_url || '') ? o.tracking_url : '';
     suivi.href = lien || '#';
     suivi.classList.toggle('hidden', !lien);
-    el('commande-r-boites').textContent = o.box_count + (o.box_count > 1 ? ' boîtes' : ' boîte');
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
     document.dispatchEvent(new CustomEvent('commande:affichee', { detail: o }));
