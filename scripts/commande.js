@@ -43,6 +43,12 @@
     return 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) +
       ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   }
+  // Date d'envoi estimée, tant que la commande n'est pas partie. Pour l'instant la même pour tout le monde (premières
+  // commandes) ; le serveur pourra en donner une par commande (estimated_ship_date) quand on saura la calculer.
+  var ENVOI_ESTIME = '2027-01-11';
+
+  function jourMois(d) { return dateLongue(d).replace(/ \d{4}$/, ''); } // « 11 janvier »
+
   function dateLongue(d) {
     return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
@@ -69,6 +75,7 @@
     titre.appendChild(num);
     el('commande-autre').classList.remove('hidden');
     var rang = ORDRE.indexOf(o.status);
+    var estime = o.status !== 'SENT' ? (o.estimated_ship_date || ENVOI_ESTIME) : '';
     var quand = { TO_PREPARE: o.ordered_at ? dateHeure(o.ordered_at) : '', SENT: o.sent_at ? 'le ' + dateLongue(o.sent_at) : '' };
     Array.prototype.forEach.call(resultat.querySelectorAll('[data-etape]'), function (li, i) {
       // Réalisée : les étapes passées, et l'étape actuelle si c'est un fait accompli (reçue, envoyée).
@@ -91,6 +98,8 @@
         trait.classList.toggle('bg-line-strong', i >= rang);
       }
       var nom = li.querySelector('[data-nom]');
+      // Tant que ce n'est pas parti, l'étape « Envoyée » annonce directement la date estimée.
+      if (li.dataset.etape === 'SENT') nom.textContent = !faite && estime ? 'Envoi estimé le ' + jourMois(estime) : 'Envoyée';
       nom.classList.toggle('text-ink-soft', aVenir);
       nom.classList.toggle('font-semibold', i === rang);
       var q = li.querySelector('[data-quand]');
@@ -99,7 +108,8 @@
         q.textContent = texte;
         q.classList.toggle('hidden', !texte);
       }
-      if (i === rang) { li.setAttribute('aria-current', 'step'); el('commande-r-resume').textContent = nom.textContent; }
+      if (i === rang) { li.setAttribute('aria-current', 'step'); el('commande-r-resume').textContent = nom.textContent +
+        (estime ? ' · envoi estimé le ' + jourMois(estime) : ''); }
       else li.removeAttribute('aria-current');
     });
     var suivi = el('commande-r-suivi');
