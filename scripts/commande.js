@@ -33,7 +33,6 @@
 
   function afficher(o) {
     var t = TEXTES[o.status] || TEXTES.TO_PREPARE;
-    el('commande-r-numero').textContent = o.number;
     el('commande-titre').textContent = 'Commande ' + o.number;
     el('commande-autre').classList.remove('hidden');
     el('commande-r-titre').textContent = t[0];
