@@ -6,11 +6,6 @@
   var message = document.getElementById('commande-message');
   var resultat = document.getElementById('commande-resultat');
   var ORDRE = ['TO_PREPARE', 'PREPARING', 'SENT'];
-  var TITRES = {
-    TO_PREPARE: 'Commande bien reçue',
-    PREPARING: 'On prépare vos boîtes',
-    SENT: 'C’est parti !',
-  };
   var ERREURS = {
     none: 'On ne trouve pas cette commande. Vérifiez le numéro (dans le mail qu’on vous a envoyé) et l’e-mail utilisé pour payer.',
     wait: 'Beaucoup d’essais d’un coup : réessayez dans 10 minutes.',
@@ -58,7 +53,6 @@
     titre.textContent = 'Commande ';
     titre.appendChild(num);
     el('commande-autre').classList.remove('hidden');
-    el('commande-r-titre').textContent = TITRES[o.status] || TITRES.TO_PREPARE;
     var rang = ORDRE.indexOf(o.status);
     var quand = { TO_PREPARE: o.ordered_at ? dateHeure(o.ordered_at) : '', SENT: o.sent_at ? 'le ' + dateLongue(o.sent_at) : '' };
     Array.prototype.forEach.call(resultat.querySelectorAll('[data-etape]'), function (li, i) {
