@@ -155,7 +155,7 @@
     PERSONNES.forEach(function (p) { liste.appendChild(ligne(p.role, panneauPersonne(p))); });
     f.appendChild(liste);
 
-    var msg = el('p', 'mt-4 hidden rounded-xl bg-surface px-4 py-3');
+    var msg = el('div', 'mt-4 empty:hidden'); // bannière de retour (sauvegardé / il manque…), même composant que celles du haut
     msg.id = 'dossier-message';
     msg.setAttribute('role', 'alert');
     f.appendChild(msg);
@@ -364,19 +364,23 @@
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
-      message('Cette photo n’a pas pu être ouverte. Essayez avec une photo en JPG ou PNG (sur ordinateur, les photos d’iPhone au format HEIC ne passent pas).', true);
+      message('Photo illisible', 'Essayez avec une photo en JPG ou PNG (sur ordinateur, les photos d’iPhone au format HEIC ne passent pas).', true);
     };
     img.src = url;
   }
 
   // ---------- État, remplissage, envoi ----------
 
-  function message(texte, erreur) {
+  var OK = '<svg class="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M6.8 10.2l2.2 2.2 4.2-4.6"/></svg>';
+
+  // Retour après « Sauvegarder » ou une photo refusée, sous forme de bannière (rouge = erreur, verte = c'est fait).
+  function message(titre, texte, erreur) {
     var m = document.getElementById('dossier-message');
-    m.textContent = texte || '';
-    m.classList.toggle('hidden', !texte);
-    m.classList.toggle('text-accent-text', !!erreur);
-    m.classList.toggle('text-emerald-900', !erreur);
+    m.textContent = '';
+    if (!titre) return;
+    m.appendChild(erreur
+      ? banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900', titre, texte)
+      : banniere(OK, 'border-emerald-200 bg-emerald-50 text-emerald-900', titre, texte));
   }
 
   function etat(envoi) {
@@ -440,7 +444,7 @@
     e.preventDefault();
     var f = e.target;
     var probleme = verifier(f);
-    if (probleme) { ouvrir(probleme[2]); message(probleme[0], true); probleme[1].focus(); return; }
+    if (probleme) { ouvrir(probleme[2]); message('Pas encore sauvegardé', probleme[0], true); probleme[1].focus(); return; }
     var data = { wedding_date: f.elements.wedding_date.value };
     PERSONNES.forEach(function (p) {
       data[p.role + '_prenom'] = f.elements[p.role + '_prenom'].value.trim();
@@ -456,7 +460,7 @@
       bouton.disabled = false;
       ouvrir(null);
       afficherEtat(etat(envoi));
-      message('C’est sauvegardé. Vous pouvez revenir modifier le dossier quand vous voulez.', false);
+      message('Dossier sauvegardé', 'Vous pouvez revenir le modifier quand vous voulez.', false);
       zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 600);
   }
