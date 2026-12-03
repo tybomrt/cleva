@@ -56,26 +56,32 @@
     var rang = ORDRE.indexOf(o.status);
     var quand = { TO_PREPARE: o.ordered_at ? dateHeure(o.ordered_at) : '', SENT: o.sent_at ? 'le ' + dateLongue(o.sent_at) : '' };
     Array.prototype.forEach.call(resultat.querySelectorAll('[data-etape]'), function (li, i) {
-      var fait = i <= rang;
+      // Réalisée : les étapes passées, et l'étape actuelle si c'est un fait accompli (reçue, envoyée).
+      // En cours : seulement « En préparation » tant que la commande n'est pas partie.
+      var enCours = i === rang && li.dataset.etape === 'PREPARING';
+      var faite = i < rang || (i === rang && !enCours);
+      var aVenir = !faite && !enCours;
       var point = li.querySelector('[data-point]');
-      // Fait : point plein ; en cours : point plein entouré d'un halo ; à venir : cercle vide.
-      point.classList.toggle('bg-primary', fait);
-      point.classList.toggle('border-primary', fait);
-      point.classList.toggle('bg-white', !fait);
-      point.classList.toggle('border-line-strong', !fait);
-      point.classList.toggle('ring-4', i === rang);
-      point.classList.toggle('ring-brick-200', i === rang);
+      point.classList.toggle('bg-emerald-600', faite);
+      point.classList.toggle('border-emerald-600', faite);
+      point.classList.toggle('bg-primary', enCours);
+      point.classList.toggle('border-primary', enCours);
+      point.classList.toggle('ring-4', enCours);
+      point.classList.toggle('ring-brick-200', enCours);
+      point.classList.toggle('bg-white', aVenir);
+      point.classList.toggle('border-line-strong', aVenir);
+      li.querySelector('[data-check]').classList.toggle('hidden', !faite);
       var trait = li.querySelector('[data-trait]');
       if (trait) {
-        trait.classList.toggle('bg-primary', i < rang);
+        trait.classList.toggle('bg-emerald-600', i < rang);
         trait.classList.toggle('bg-line-strong', i >= rang);
       }
       var nom = li.querySelector('[data-nom]');
-      nom.classList.toggle('text-ink-soft', !fait);
+      nom.classList.toggle('text-ink-soft', aVenir);
       nom.classList.toggle('font-semibold', i === rang);
       var q = li.querySelector('[data-quand]');
       if (q) {
-        var texte = fait ? quand[li.dataset.etape] : '';
+        var texte = faite ? quand[li.dataset.etape] : '';
         q.textContent = texte;
         q.classList.toggle('hidden', !texte);
       }
