@@ -21,15 +21,12 @@
     { role: 'temoin2', groupe: 'temoins', titre: ['Témoin 2', 'Le témoin', 'La témoin'], nom: false },
   ];
   var ETATS = {
-    remplir: { badge: 'À remplir', classes: 'bg-brick-200 text-accent-text',
-      texte: '' },
-    recu: { badge: 'Reçu, on vérifie', classes: 'bg-amber-100 text-amber-900',
-      texte: 'Bien reçu ! On relit tout et on vous écrit si quelque chose cloche. Vous pouvez encore le modifier.' },
-    valide: { badge: 'Validé', classes: 'bg-emerald-100 text-emerald-900',
-      texte: 'C’est dans le jeu. Vous pouvez encore modifier : la nouvelle version repassera par notre petite vérification.' },
-    passe: { badge: 'Mariage passé', classes: 'bg-lin-200 text-ink',
-      texte: 'Le grand jour est passé : le dossier n’est plus modifiable. On espère que vos invités ont transpiré.' },
+    remplir: { badge: 'À remplir', classes: 'bg-brick-200 text-accent-text' },
+    recu: { badge: 'Reçu, on vérifie', classes: 'bg-amber-100 text-amber-900' },
+    valide: { badge: 'Validé', classes: 'bg-emerald-100 text-emerald-900' },
+    passe: { badge: 'Mariage passé', classes: 'bg-lin-200 text-ink' },
   };
+
 
   var commande = null;
   var photos = {}; // rôle → data URL JPEG (ou absent)
@@ -103,9 +100,6 @@
     badge.id = 'dossier-badge';
     tete.appendChild(badge);
     zone.appendChild(tete);
-    var texte = el('p', 'mt-2 text-ink-soft');
-    texte.id = 'dossier-texte';
-    zone.appendChild(texte);
 
 
     var f = el('form', 'mt-6 grid gap-6');
@@ -222,9 +216,6 @@
     var badge = document.getElementById('dossier-badge');
     badge.className = 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold ' + e.classes;
     badge.textContent = e.badge;
-    var texte = document.getElementById('dossier-texte');
-    texte.textContent = e.texte;
-    texte.classList.toggle('hidden', !e.texte);
     var f = document.getElementById('dossier-form');
     var bloque = nom === 'passe';
     f.dataset.bloque = bloque ? '1' : '';
