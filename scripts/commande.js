@@ -17,6 +17,11 @@
     error: 'Petit souci de notre côté. Réessayez dans un instant, ou écrivez-nous à contact@cleva-games.fr.',
   };
 
+  // Environnement de test (local, ou ?dossier=… dans l'adresse) : la dernière commande affichée est retenue, pour ne
+  // pas revenir au formulaire à chaque rechargement. Jamais sur le site en ligne.
+  var TEST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has('dossier');
+  var MEMOIRE = 'cleva-commande-test';
+
   function el(id) { return document.getElementById(id); }
   function erreur(texte) {
     message.textContent = texte;
@@ -45,6 +50,7 @@
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
     document.dispatchEvent(new CustomEvent('commande:affichee', { detail: o }));
+    if (TEST) try { localStorage.setItem(MEMOIRE, JSON.stringify(o)); } catch (e) { /* tant pis */ }
   }
 
   form.addEventListener('submit', function (e) {
@@ -72,7 +78,14 @@
     resultat.classList.add('hidden');
     form.classList.remove('hidden');
     document.dispatchEvent(new CustomEvent('commande:fermee'));
+    try { localStorage.removeItem(MEMOIRE); } catch (e) { /* tant pis */ }
     form.reset();
     form.numero.focus();
   });
+
+  if (TEST) {
+    var retenue = null;
+    try { retenue = JSON.parse(localStorage.getItem(MEMOIRE)); } catch (e) { /* rien */ }
+    if (retenue && retenue.number) afficher(retenue);
+  }
 })();
