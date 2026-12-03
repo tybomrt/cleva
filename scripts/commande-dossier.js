@@ -22,7 +22,7 @@
   ];
   var ETATS = {
     remplir: { badge: 'À remplir', classes: 'bg-brick-200 text-accent-text',
-      texte: 'Vos invités vont jouer avec vos prénoms et vos photos : ils les retrouveront dans les messages et les mails du jeu. Remplissez-le quand vous voulez, jusqu’au jour J.' },
+      texte: '' },
     recu: { badge: 'Reçu, on vérifie', classes: 'bg-amber-100 text-amber-900',
       texte: 'Bien reçu ! On relit tout et on vous écrit si quelque chose cloche. Vous pouvez encore le modifier.' },
     valide: { badge: 'Validé', classes: 'bg-emerald-100 text-emerald-900',
@@ -107,9 +107,6 @@
     texte.id = 'dossier-texte';
     zone.appendChild(texte);
 
-    var apercu = el('p', 'mt-4 rounded-xl border border-dashed border-line-strong px-4 py-2 text-sm text-ink-soft',
-      'Aperçu : ce formulaire n’enregistre encore rien sur nos serveurs (gardé seulement dans ce navigateur).');
-    zone.appendChild(apercu);
 
     var f = el('form', 'mt-6 grid gap-6');
     f.id = 'dossier-form';
@@ -225,7 +222,9 @@
     var badge = document.getElementById('dossier-badge');
     badge.className = 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold ' + e.classes;
     badge.textContent = e.badge;
-    document.getElementById('dossier-texte').textContent = e.texte;
+    var texte = document.getElementById('dossier-texte');
+    texte.textContent = e.texte;
+    texte.classList.toggle('hidden', !e.texte);
     var f = document.getElementById('dossier-form');
     var bloque = nom === 'passe';
     f.dataset.bloque = bloque ? '1' : '';
