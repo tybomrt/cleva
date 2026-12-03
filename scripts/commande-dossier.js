@@ -102,22 +102,29 @@
       photo.dataset.photo = p.role;
       corps.appendChild(photo);
       var champs = el('div', 'grid gap-3 min-w-0');
-      var genre = el('div', 'flex gap-2');
-      genre.setAttribute('role', 'radiogroup');
-      genre.setAttribute('aria-label', 'Genre de ' + p.titre[0]);
-      [['h', 'Homme'], ['f', 'Femme']].forEach(function (g) {
-        var l = el('label', 'cursor-pointer');
-        var r = el('input', 'peer sr-only');
-        r.type = 'radio'; r.name = p.role + '_genre'; r.value = g[0];
-        l.appendChild(r);
-        l.appendChild(el('span', 'inline-flex items-center h-10 px-4 rounded-full border border-line-strong bg-white text-sm peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-60', g[1]));
-        genre.appendChild(l);
-      });
-      champs.appendChild(genre);
       var noms = el('div', p.nom ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-3 sm:max-w-xs');
       noms.appendChild(champ('Prénom', p.role + '_prenom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
       if (p.nom) noms.appendChild(champ('Nom', p.role + '_nom', { maxlength: MAX, autocomplete: 'off', autocapitalize: 'words' }));
       champs.appendChild(noms);
+      // Le jeu a seulement besoin de savoir s'il écrit « il » ou « elle » (h / f, comme dans l'admin) : on ne demande que ça.
+      var bloc = el('div', 'grid gap-2');
+      var question = el('p', 'text-sm font-semibold');
+      question.id = 'dossier-q-' + p.role;
+      question.dataset.question = '';
+      bloc.appendChild(question);
+      var genre = el('div', 'flex gap-2');
+      genre.setAttribute('role', 'radiogroup');
+      genre.setAttribute('aria-labelledby', question.id);
+      [['h', 'il'], ['f', 'elle']].forEach(function (g) {
+        var l = el('label', 'cursor-pointer');
+        var r = el('input', 'peer sr-only');
+        r.type = 'radio'; r.name = p.role + '_genre'; r.value = g[0];
+        l.appendChild(r);
+        l.appendChild(el('span', 'inline-flex items-center justify-center min-w-[4.5rem] h-10 px-4 rounded-full border border-line-strong bg-white text-sm peer-checked:bg-ink peer-checked:text-white peer-checked:border-ink peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-60', g[1]));
+        genre.appendChild(l);
+      });
+      bloc.appendChild(genre);
+      champs.appendChild(bloc);
       corps.appendChild(champs);
       panneau.appendChild(corps);
     };
@@ -233,6 +240,8 @@
       majLigne(f, li, complete, g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0],
         (prenom + ' ' + nom).trim(),
         { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) });
+      li.querySelector('[data-question]').textContent = 'Dans le jeu, on parle ' +
+        (!prenom ? 'de cette personne' : (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(prenom) ? 'd’' : 'de ') + prenom) + ' avec :'; // d’Alex, de Camille
       if (!photos[p.role]) casephoto(p.role, true); // l'initiale du grand rond suit le prénom
     });
     var date = f.elements.wedding_date.value;
@@ -363,7 +372,7 @@
       var p = PERSONNES[i];
       var t = p.titre[0];
       if (!f.querySelector('input[name="' + p.role + '_genre"]:checked'))
-        return ['Choisissez « Homme » ou « Femme » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]'), p.role];
+        return ['Choisissez « il » ou « elle » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]'), p.role];
       if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom'], p.role];
       if (p.nom && !f.elements[p.role + '_nom'].value.trim()) return ['Il manque le nom de ' + t + '.', f.elements[p.role + '_nom'], p.role];
     }
