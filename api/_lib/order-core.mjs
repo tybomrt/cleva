@@ -32,3 +32,20 @@ export function sameHash(a, b) {
 export function publicOrder(row) {
   return { number: row.number, status: row.status, wedding_date: row.wedding_date || null, box_count: row.box_count };
 }
+
+// Lien de suivi envoyé par mail : cleva-games.fr/commande#CLV-2607G68J.<jeton>. Le jeton signe le numéro avec
+// ORDER_EMAIL_KEY (calculé à l'identique par cleva gestion, modules/commandes/mirror.ts) : il vaut le numéro + l'e-mail.
+// Placé après « # », il n'est jamais envoyé au serveur ni à la mesure d'audience par le navigateur ; la page le lit et
+// l'envoie elle-même dans le corps de la requête.
+export function linkToken(number, key) {
+  return createHmac('sha256', key).update('lien-suivi|' + number).digest('base64url').slice(0, 22); // 132 bits
+}
+
+// « #CLV-2607G68J.<jeton> » → { number, token } ou null.
+export function parseLink(input) {
+  if (typeof input !== 'string') return null;
+  const m = input.trim().replace(/^#/, '').match(/^([A-Za-z0-9-]+)\.([A-Za-z0-9_-]{22})$/);
+  if (!m) return null;
+  const number = normalizeOrderNumber(m[1]);
+  return number ? { number, token: m[2] } : null;
+}

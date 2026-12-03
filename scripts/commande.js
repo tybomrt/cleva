@@ -9,6 +9,7 @@
   var ERREURS = {
     none: 'On ne trouve pas cette commande. Vérifiez le numéro (dans le mail qu’on vous a envoyé) et l’e-mail utilisé pour payer.',
     wait: 'Beaucoup d’essais d’un coup : réessayez dans 10 minutes.',
+    lien: 'Ce lien de suivi ne fonctionne pas (peut-être coupé en le copiant). Entrez votre numéro de commande et l’e-mail utilisé.',
     error: 'Petit souci de notre côté. Réessayez dans un instant, ou écrivez-nous à contact@cleva-games.fr.',
   };
 
@@ -125,6 +126,7 @@
     if (TEST) try { localStorage.setItem(MEMOIRE, JSON.stringify(auth)); } catch (e) { /* tant pis */ }
   }
 
+  // auth : { numero, email } (formulaire) ou { lien } (lien de suivi du mail).
   function chercher(auth) {
     erreur('');
     bouton.disabled = true;
@@ -136,7 +138,10 @@
       .then(function (r) { return r.json().catch(function () { return { status: 'error' }; }); })
       .then(function (data) {
         if (data.status === 'ok') afficher(data.order, data.dossier, auth);
-        else erreur(ERREURS[data.status] || ERREURS.error);
+        else {
+          if (auth.lien) try { sessionStorage.removeItem(LIEN); } catch (e) { /* rien */ }
+          erreur(auth.lien && data.status === 'none' ? ERREURS.lien : ERREURS[data.status] || ERREURS.error);
+        }
       })
       .catch(function () { erreur(ERREURS.error); })
       .then(function () { bouton.disabled = false; });
@@ -156,12 +161,23 @@
     el('commande-titre').textContent = 'Ma commande';
     el('commande-autre').classList.add('hidden');
     document.dispatchEvent(new CustomEvent('commande:fermee'));
-    try { localStorage.removeItem(MEMOIRE); } catch (e) { /* tant pis */ }
+    try { localStorage.removeItem(MEMOIRE); sessionStorage.removeItem(LIEN); } catch (e) { /* tant pis */ }
     form.reset();
     form.numero.focus();
   });
 
-  if (TEST) {
+  // Lien de suivi du mail : cleva-games.fr/commande#CLV-….<jeton>. On l'efface aussitôt de la barre d'adresse (rien à
+  // partager par erreur dans une capture ou un copier-coller) ; il reste le temps de l'onglet, pour les rechargements.
+  var LIEN = 'cleva-commande-lien';
+  var lien = /^#CLV-[A-Za-z0-9]+\.[A-Za-z0-9_-]{22}$/.test(location.hash) ? location.hash.slice(1) : null;
+  if (lien) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { sessionStorage.setItem(LIEN, lien); } catch (e) { /* rien */ }
+  } else {
+    try { lien = sessionStorage.getItem(LIEN); } catch (e) { /* rien */ }
+  }
+  if (lien) chercher({ lien: lien });
+  else if (TEST) {
     var retenue = null;
     try { retenue = JSON.parse(localStorage.getItem(MEMOIRE)); } catch (e) { /* rien */ }
     if (retenue && retenue.numero && retenue.email) chercher(retenue);

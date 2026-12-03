@@ -106,3 +106,38 @@ test('clé avec un retour à la ligne (copiée dans Vercel) → reconnue quand m
   const r = await call(handler({ key: KEY + '\n' }), { numero: 'CLV-2607G68J', email: 'camille@example.com' });
   assert.equal(r.json.status, 'ok');
 });
+
+/* ---------- Lien de suivi signé (mail au client) ---------- */
+import { linkToken, parseLink } from '../api/_lib/order-core.mjs';
+
+test('lien : jeton de 22 caractères, propre à chaque commande et à la clé', () => {
+  const t = linkToken('CLV-2607G68J', KEY);
+  assert.match(t, /^[A-Za-z0-9_-]{22}$/);
+  assert.notEqual(t, linkToken('CLV-2608K17T', KEY));
+  assert.notEqual(t, linkToken('CLV-2607G68J', 'autre-cle'));
+});
+
+test('lien : lecture tolérante (« # » devant, espaces), refus des formes cassées', () => {
+  const t = linkToken('CLV-2607G68J', KEY);
+  assert.deepEqual(parseLink('#CLV-2607G68J.' + t), { number: 'CLV-2607G68J', token: t });
+  assert.deepEqual(parseLink(' CLV-2607G68J.' + t + ' '), { number: 'CLV-2607G68J', token: t });
+  for (const s of ['CLV-2607G68J', 'CLV-2607G68J.', 'pas un lien', null, 'CLV-2613G68J.' + t]) assert.equal(parseLink(s), null, String(s));
+});
+
+test('lien valide → commande affichée, sans e-mail', async () => {
+  const r = await call(handler(), { lien: 'CLV-2607G68J.' + linkToken('CLV-2607G68J', KEY) });
+  assert.equal(r.json.status, 'ok');
+  assert.equal(r.json.order.number, 'CLV-2607G68J');
+});
+
+test('lien : jeton d’une autre commande ou modifié → « none »', async () => {
+  const autre = linkToken('CLV-2608K17T', KEY);
+  assert.equal((await call(handler(), { lien: 'CLV-2607G68J.' + autre })).json.status, 'none');
+  const t = linkToken('CLV-2607G68J', KEY);
+  const abime = t.slice(0, -1) + (t.endsWith('A') ? 'B' : 'A');
+  assert.equal((await call(handler(), { lien: 'CLV-2607G68J.' + abime })).json.status, 'none');
+});
+
+test('lien : vecteur commun avec cleva gestion', () => {
+  assert.equal(linkToken('CLV-2607G68J', KEY), 'K2xs7XdoTfhMSovehojM3B');
+});
