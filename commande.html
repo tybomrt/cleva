@@ -82,18 +82,31 @@
       <div class="rounded-3xl bg-surface p-6 sm:p-8">
         <p id="commande-r-titre" class="font-display text-3xl"></p>
 
-        <ol class="mt-8 grid grid-cols-3 gap-2" aria-label="Étapes de la commande">
-          <li data-etape="TO_PREPARE" class="flex flex-col gap-2">
-            <span data-barre class="h-2 rounded-full bg-line-strong"></span>
-            <span class="text-sm">Commande reçue</span>
+        <!-- Frise verticale : un point par étape, reliés par un trait. Rempli = fait, cerclé = en cours. -->
+        <ol class="mt-6" aria-label="Étapes de la commande">
+          <li data-etape="TO_PREPARE" class="relative flex gap-4 pb-6">
+            <span data-trait class="absolute left-[9px] top-6 bottom-0 w-0.5 bg-line-strong" aria-hidden="true"></span>
+            <span data-point class="relative mt-1 h-5 w-5 shrink-0 rounded-full border-2 border-line-strong bg-white" aria-hidden="true"></span>
+            <div>
+              <p data-nom class="text-ink-soft">Commande reçue</p>
+              <p data-quand class="text-sm text-ink-soft"></p>
+            </div>
           </li>
-          <li data-etape="PREPARING" class="flex flex-col gap-2">
-            <span data-barre class="h-2 rounded-full bg-line-strong"></span>
-            <span class="text-sm">En préparation</span>
+          <li data-etape="PREPARING" class="relative flex gap-4 pb-6">
+            <span data-trait class="absolute left-[9px] top-6 bottom-0 w-0.5 bg-line-strong" aria-hidden="true"></span>
+            <span data-point class="relative mt-1 h-5 w-5 shrink-0 rounded-full border-2 border-line-strong bg-white" aria-hidden="true"></span>
+            <div>
+              <p data-nom class="text-ink-soft">En préparation</p>
+            </div>
           </li>
-          <li data-etape="SENT" class="flex flex-col gap-2">
-            <span data-barre class="h-2 rounded-full bg-line-strong"></span>
-            <span class="text-sm">Envoyée</span>
+          <li data-etape="SENT" class="relative flex gap-4">
+            <span data-point class="relative mt-1 h-5 w-5 shrink-0 rounded-full border-2 border-line-strong bg-white" aria-hidden="true"></span>
+            <div>
+              <p data-nom class="text-ink-soft">Envoyée</p>
+              <p data-quand class="text-sm text-ink-soft"></p>
+              <a id="commande-r-suivi" href="#" target="_blank" rel="noopener noreferrer"
+                 class="mt-1 hidden text-sm text-accent-text underline underline-offset-4">Suivre le colis</a>
+            </div>
           </li>
         </ol>
 

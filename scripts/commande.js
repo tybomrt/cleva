@@ -27,22 +27,64 @@
     message.textContent = texte;
     message.classList.toggle('hidden', !texte);
   }
+  // « 28 novembre 2026 à 14:32 », heure de Paris.
+  function dateHeure(iso) {
+    var d = new Date(iso);
+    return 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) +
+      ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  }
   function dateLongue(d) {
     return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  // Environnement de test : tant que le serveur ne fournit ni l'heure de commande, ni la date d'envoi, ni le lien de
+  // suivi, on montre des valeurs d'exemple pour voir le rendu. Jamais sur le site en ligne.
+  function avecExemples(o) {
+    if (!TEST) return o;
+    var x = Object.assign({}, o);
+    if (!x.ordered_at) x.ordered_at = '2026-11-28T13:32:00Z';
+    if (x.status === 'SENT' && !x.sent_at) x.sent_at = '2026-12-02';
+    if (x.status === 'SENT' && !x.tracking_url) x.tracking_url = 'https://www.laposte.fr/outils/suivre-vos-envois';
+    return x;
+  }
+
   function afficher(o) {
+    o = avecExemples(o);
     el('commande-titre').textContent = 'Commande ' + o.number;
     el('commande-autre').classList.remove('hidden');
     el('commande-r-titre').textContent = TITRES[o.status] || TITRES.TO_PREPARE;
     var rang = ORDRE.indexOf(o.status);
+    var quand = { TO_PREPARE: o.ordered_at ? dateHeure(o.ordered_at) : '', SENT: o.sent_at ? 'le ' + dateLongue(o.sent_at) : '' };
     Array.prototype.forEach.call(resultat.querySelectorAll('[data-etape]'), function (li, i) {
-      var barre = li.querySelector('[data-barre]');
-      barre.classList.toggle('bg-primary', i <= rang);
-      barre.classList.toggle('bg-line-strong', i > rang);
-      li.classList.toggle('font-semibold', i === rang);
+      var fait = i <= rang;
+      var point = li.querySelector('[data-point]');
+      // Fait : point plein ; en cours : point plein entouré d'un halo ; à venir : cercle vide.
+      point.classList.toggle('bg-primary', fait);
+      point.classList.toggle('border-primary', fait);
+      point.classList.toggle('bg-white', !fait);
+      point.classList.toggle('border-line-strong', !fait);
+      point.classList.toggle('ring-4', i === rang);
+      point.classList.toggle('ring-brick-200', i === rang);
+      var trait = li.querySelector('[data-trait]');
+      if (trait) {
+        trait.classList.toggle('bg-primary', i < rang);
+        trait.classList.toggle('bg-line-strong', i >= rang);
+      }
+      var nom = li.querySelector('[data-nom]');
+      nom.classList.toggle('text-ink-soft', !fait);
+      nom.classList.toggle('font-semibold', i === rang);
+      var q = li.querySelector('[data-quand]');
+      if (q) {
+        var texte = fait ? quand[li.dataset.etape] : '';
+        q.textContent = texte;
+        q.classList.toggle('hidden', !texte);
+      }
       if (i === rang) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
+    var suivi = el('commande-r-suivi');
+    var lien = o.status === 'SENT' && /^https:\/\//.test(o.tracking_url || '') ? o.tracking_url : '';
+    suivi.href = lien || '#';
+    suivi.classList.toggle('hidden', !lien);
     el('commande-r-date-bloc').classList.toggle('hidden', !o.wedding_date);
     el('commande-r-date').textContent = o.wedding_date ? dateLongue(o.wedding_date) : '';
     el('commande-r-boites').textContent = o.box_count + (o.box_count > 1 ? ' boîtes' : ' boîte');
