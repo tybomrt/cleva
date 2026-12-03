@@ -71,6 +71,7 @@
       point.classList.toggle('bg-white', aVenir);
       point.classList.toggle('border-line-strong', aVenir);
       li.querySelector('[data-check]').classList.toggle('hidden', !faite);
+      li.querySelector('[data-pulse]').classList.toggle('hidden', !enCours); // pulsation de l'étape en cours
       var trait = li.querySelector('[data-trait]');
       if (trait) {
         trait.classList.toggle('bg-emerald-600', i < rang);
