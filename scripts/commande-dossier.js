@@ -137,16 +137,14 @@
 
   function construire() {
     zone.textContent = '';
-    // Grand écran : même hauteur que le titre de la carte de suivi = bordure 1 px + p-8 + 8 px dont la colonne de gauche
-    // descend d'office (collante à 296 px alors qu'elle commence à 288 px).
-    var tete = el('div', 'flex flex-wrap items-center gap-3 lg:pt-[41px]');
+    // Grand écran : même hauteur que le titre de la carte de suivi (bordure 1 px + p-8).
+    var tete = el('div', 'flex flex-wrap items-center gap-3 lg:pt-[33px]');
     tete.appendChild(el('h2', 'font-display text-3xl', 'Le dossier de jeu'));
     var badge = el('span', 'inline-flex items-center h-8 px-3 rounded-full text-sm font-semibold');
     badge.id = 'dossier-badge';
     tete.appendChild(badge);
     zone.appendChild(tete);
-    zone.appendChild(el('p', 'mt-2 text-ink-soft',
-      'Ces informations sont utilisées pendant l’escape game. Si vous ne les remplissez pas, le jeu utilisera des prénoms et des photos génériques.'));
+    zone.appendChild(el('p', 'mt-2 text-ink-soft', 'Ces informations sont utilisées pendant l’escape game.'));
 
     var f = el('form', 'mt-6');
     f.id = 'dossier-form';
@@ -248,6 +246,66 @@
       { svg: CALENDRIER, trait: !!date });
     var badge = document.getElementById('dossier-badge');
     if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
+    majBannieres(f);
+  }
+
+  // ---------- Bannières « il manque… » ----------
+  // Date ou mariés incomplets : les invités ne pourront pas retrouver le dossier, donc pas de jeu.
+  // Témoins ou photos manquants : le jeu se rabat sur des prénoms / photos génériques.
+
+  function nomDe(f, p) {
+    var prenom = f.elements[p.role + '_prenom'].value.trim();
+    if (prenom) return prenom;
+    var g = genreDe(f, p.role);
+    var t = g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0];
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  }
+  function de(nom) { return (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(nom) ? 'd’' : 'de ') + nom; }
+  function liste(mots) { return mots.length < 2 ? mots.join('') : mots.slice(0, -1).join(', ') + ' et ' + mots[mots.length - 1]; }
+  var ALERTE = '<svg class="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 3.5l7 12.5H3z" stroke-linejoin="round"/><path d="M10 8.5v3.5M10 14.4v.1"/></svg>';
+  var INFO = '<svg class="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.4v.1"/></svg>';
+
+  function banniere(icone, classes, titre, texte) {
+    var b = el('div', 'flex gap-3 rounded-2xl border px-4 py-3 ' + classes);
+    b.innerHTML = icone;
+    var t = el('div', 'min-w-0');
+    t.appendChild(el('p', 'font-semibold', titre));
+    t.appendChild(el('p', 'text-sm', texte));
+    b.appendChild(t);
+    return b;
+  }
+
+  function majBannieres(f) {
+    // Les bannières sont en haut de la page (templates/pages/commande.html), au-dessus du suivi et du dossier.
+    var zoneB = document.getElementById('dossier-bannieres');
+    zoneB.textContent = '';
+    if (f.dataset.bloque === '1') return;
+    var dateManque = !f.elements.wedding_date.value, maries = [], temoins = [], sansPhoto = [];
+    PERSONNES.forEach(function (p) {
+      var complete = personneComplete(f, p);
+      if (p.groupe === 'maries' && !complete) maries.push(nomDe(f, p));
+      if (p.groupe === 'temoins' && !complete) temoins.push(nomDe(f, p));
+      // Photo : seulement pour une personne déjà nommée (une personne vide sera de toute façon générique).
+      if (!photos[p.role] && f.elements[p.role + '_prenom'].value.trim()) sansPhoto.push(nomDe(f, p));
+    });
+    if (dateManque || maries.length) {
+      var manque = [];
+      if (dateManque) manque.push('la date du mariage');
+      var deuxVides = PERSONNES.every(function (p) { return p.groupe !== 'maries' || !f.elements[p.role + '_prenom'].value.trim(); });
+      if (maries.length) manque.push(deuxVides ? 'les infos des mariés' : 'des infos sur ' + liste(maries));
+      zoneB.appendChild(banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900',
+        'Information de jeu manquante',
+        'Il manque ' + liste(manque) + '. Sans ces informations, vos invités ne pourront pas accéder aux plateformes du jeu, et donc pas jouer.'));
+    }
+    var generique = [];
+    if (temoins.length) generique.push(temoins.length === 2 ? 'les deux témoins' : temoins[0]);
+    if (sansPhoto.length) generique.push(sansPhoto.length === 1 ? 'la photo ' + de(sansPhoto[0]) : 'les photos ' + de(liste(sansPhoto)));
+    if (generique.length) {
+      var quoi = temoins.length ? 'des prénoms et des photos génériques' : 'des photos génériques';
+      zoneB.appendChild(banniere(INFO, 'border-amber-200 bg-amber-50 text-amber-900',
+        'Toutes les infos ne sont pas remplies',
+        'Il manque ' + liste(generique) + '. Pas de panique : le jeu utilisera ' + quoi + ' à la place.'));
+    }
   }
 
   function dateLongue(d) {
@@ -360,6 +418,8 @@
     for (var i = 0; i < PERSONNES.length; i++) {
       var p = PERSONNES[i];
       var t = p.titre[0];
+      // Témoins facultatifs (prénoms génériques à la place) ; mais un prénom donné demande « il » ou « elle ».
+      if (p.groupe === 'temoins' && !f.elements[p.role + '_prenom'].value.trim()) continue;
       if (!f.querySelector('input[name="' + p.role + '_genre"]:checked'))
         return ['Choisissez « il » ou « elle » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]'), p.role];
       if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom'], p.role];
@@ -377,7 +437,7 @@
     PERSONNES.forEach(function (p) {
       data[p.role + '_prenom'] = f.elements[p.role + '_prenom'].value.trim();
       if (p.nom) data[p.role + '_nom'] = f.elements[p.role + '_nom'].value.trim();
-      data[p.role + '_genre'] = f.querySelector('input[name="' + p.role + '_genre"]:checked').value;
+      data[p.role + '_genre'] = (f.querySelector('input[name="' + p.role + '_genre"]:checked') || {}).value || '';
     });
     var bouton = document.getElementById('dossier-bouton');
     bouton.disabled = true;
@@ -406,6 +466,7 @@
     zone.classList.add('hidden');
     document.getElementById('commande-resultat').classList.remove(DEUX_COLONNES);
     zone.textContent = '';
+    document.getElementById('dossier-bannieres').textContent = '';
     commande = null;
   });
 })();

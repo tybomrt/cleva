@@ -52,6 +52,9 @@
       <button id="commande-autre" type="button" class="mt-2 hidden text-accent-text underline underline-offset-4">Chercher une autre commande</button>
     </div>
 
+    <!-- Bannières « il manque des infos dans le dossier de jeu » : remplies par scripts/commande-dossier.js. -->
+    <div id="dossier-bannieres" class="mt-4 grid gap-3 empty:hidden"></div>
+
     <!-- ===== Formulaire ===== -->
     <form id="commande-form" class="mt-4 max-w-xl rounded-3xl bg-surface p-6 sm:p-8" novalidate>
       <label for="commande-numero" class="block font-semibold">Numéro de commande</label>
@@ -68,9 +71,11 @@
     </form>
 
     <!-- ===== Résultat ===== -->
+    <!-- mt-6 : les colonnes commencent au plus haut à 296 px, là où la colonne de gauche se colle au défilement, donc elle ne
+         descend jamais d'office (sinon les titres des deux colonnes ne seraient plus alignés). -->
     <!-- Grand écran : suivi à gauche (reste visible au défilement), dossier de jeu à droite
          (les deux colonnes sont activées par scripts/commande-dossier.js quand le dossier s'affiche). -->
-    <section id="commande-resultat" class="mt-4 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
+    <section id="commande-resultat" class="mt-6 hidden grid gap-10 items-start lg:gap-12" aria-live="polite">
       <div class="max-w-2xl lg:max-w-none lg:sticky lg:top-[296px]">
       <div class="rounded-3xl bg-white border border-line-strong p-6 sm:p-8">
         <p id="commande-r-titre" class="font-display text-3xl"></p>
