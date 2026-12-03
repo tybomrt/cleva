@@ -99,7 +99,7 @@
       }
       var nom = li.querySelector('[data-nom]');
       // Tant que ce n'est pas parti, l'étape « Envoyée » annonce directement la date estimée.
-      if (li.dataset.etape === 'SENT') nom.textContent = !faite && estime ? 'Envoi estimé le ' + jourMois(estime) : 'Envoyée';
+      if (li.dataset.etape === 'SENT') nom.textContent = !faite && estime ? 'Envoi prévu le ' + jourMois(estime) : 'Envoyée';
       nom.classList.toggle('text-ink-soft', aVenir);
       nom.classList.toggle('font-semibold', i === rang);
       var q = li.querySelector('[data-quand]');
@@ -109,7 +109,7 @@
         q.classList.toggle('hidden', !texte);
       }
       if (i === rang) { li.setAttribute('aria-current', 'step'); el('commande-r-resume').textContent = nom.textContent +
-        (estime ? ' · envoi estimé le ' + jourMois(estime) : ''); }
+        (estime ? ' · envoi prévu le ' + jourMois(estime) : ''); }
       else li.removeAttribute('aria-current');
     });
     var suivi = el('commande-r-suivi');
