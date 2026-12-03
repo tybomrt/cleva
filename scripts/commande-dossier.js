@@ -213,8 +213,10 @@
       (!p.nom || !!f.elements[p.role + '_nom'].value.trim());
   }
 
-  function majLigne(f, li, complete, titre, resume, avatar) {
-    li.querySelector('[data-titre]').textContent = titre;
+  function majLigne(f, li, complete, titre, resume, avatar, obligatoire) {
+    var t = li.querySelector('[data-titre]');
+    t.textContent = titre;
+    if (obligatoire) t.appendChild(etoile()); // visible même ligne pliée
     var r = li.querySelector('[data-resume]');
     r.textContent = resume || 'Pas encore rempli';
     r.className = 'truncate ' + (resume ? 'font-semibold' : 'text-ink-soft');
@@ -258,7 +260,8 @@
       if (complete) faits++;
       majLigne(f, li, complete, (g === 'h' ? p.titre[1] : g === 'f' ? p.titre[2] : p.titre[0]) + (p.groupe === 'temoins' ? ' · facultatif' : ''),
         (prenom + ' ' + nom).trim(),
-        { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) });
+        { photo: photos[p.role], plein: !!prenom || !!photos[p.role], texte: prenom ? prenom.charAt(0).toUpperCase() : String(i + 1) },
+        p.groupe === 'maries');
       var q = li.querySelector('[data-question]');
       q.textContent = 'Dans le jeu, on parle ' +
         (!prenom ? 'de cette personne' : (/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(prenom) ? 'd’' : 'de ') + prenom) + ' avec'; // d’Alex, de Camille
@@ -268,7 +271,7 @@
     var date = f.elements.wedding_date.value;
     if (date) faits++;
     majLigne(f, zone.querySelector('[data-ligne="date"]'), !!date, 'Date du mariage', date ? dateLongue(date) : '',
-      { svg: CALENDRIER, trait: !!date });
+      { svg: CALENDRIER, trait: !!date }, true);
     var badge = document.getElementById('dossier-badge');
     if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
     appliquerErreurs(f);
