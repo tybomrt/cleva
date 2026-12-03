@@ -91,11 +91,6 @@
     var panneau = el('div', 'hidden px-4 sm:px-6 pb-6');
     panneau.dataset.panneau = '';
     rendrePanneau(panneau);
-    var fermer = el('button', 'mt-4 inline-flex items-center h-10 px-5 rounded-full bg-ink text-white text-sm font-semibold');
-    fermer.type = 'button';
-    fermer.textContent = 'OK';
-    fermer.addEventListener('click', function () { ouvrir(null); });
-    panneau.appendChild(fermer);
     li.appendChild(panneau);
     return li;
   }
@@ -150,8 +145,8 @@
     f.noValidate = true;
 
     var liste = el('ul', 'rounded-3xl border border-line-strong divide-y divide-line overflow-hidden');
-    PERSONNES.forEach(function (p) { liste.appendChild(ligne(p.role, panneauPersonne(p))); });
     liste.appendChild(ligne('date', panneauDate));
+    PERSONNES.forEach(function (p) { liste.appendChild(ligne(p.role, panneauPersonne(p))); });
     f.appendChild(liste);
 
     var msg = el('p', 'mt-4 hidden rounded-xl bg-surface px-4 py-3');
@@ -357,6 +352,9 @@
 
   // Rend le premier problème (texte + champ à mettre en avant), ou null.
   function verifier(f) {
+    if (!f.elements.wedding_date.value) return ['Il manque la date du mariage.', f.elements.wedding_date, 'date'];
+    if (f.elements.wedding_date.value < aujourdhui())
+      return ['Cette date est déjà passée. Une petite faute de frappe ?', f.elements.wedding_date, 'date'];
     for (var i = 0; i < PERSONNES.length; i++) {
       var p = PERSONNES[i];
       var t = p.titre[0];
@@ -365,9 +363,6 @@
       if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom'], p.role];
       if (p.nom && !f.elements[p.role + '_nom'].value.trim()) return ['Il manque le nom de ' + t + '.', f.elements[p.role + '_nom'], p.role];
     }
-    if (!f.elements.wedding_date.value) return ['Il manque la date du mariage.', f.elements.wedding_date, 'date'];
-    if (f.elements.wedding_date.value < aujourdhui())
-      return ['Cette date est déjà passée. Une petite faute de frappe ?', f.elements.wedding_date, 'date'];
     return null;
   }
 
