@@ -44,6 +44,7 @@
     el('commande-r-boites').textContent = o.box_count + (o.box_count > 1 ? ' boîtes' : ' boîte');
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
+    document.dispatchEvent(new CustomEvent('commande:affichee', { detail: o }));
   }
 
   form.addEventListener('submit', function (e) {
@@ -70,6 +71,7 @@
   el('commande-autre').addEventListener('click', function () {
     resultat.classList.add('hidden');
     form.classList.remove('hidden');
+    document.dispatchEvent(new CustomEvent('commande:fermee'));
     form.reset();
     form.numero.focus();
   });

@@ -95,6 +95,10 @@
           </div>
         </dl>
       </div>
+      <!-- Dossier de jeu : construit par scripts/commande-dossier.js. Caché sur le site en ligne tant que
+           l'enregistrement n'existe pas (visible en local, ou avec ?dossier=apercu / ?dossier=valide). -->
+      <div id="dossier" class="mt-8 hidden"></div>
+
       <p class="mt-6 text-ink-soft">Une question&nbsp;? <a href="mailto:contact@cleva-games.fr" class="text-accent-text underline underline-offset-4">contact@cleva-games.fr</a></p>
       <button id="commande-autre" type="button" class="mt-2 text-accent-text underline underline-offset-4">Chercher une autre commande</button>
     </section>
@@ -106,6 +110,7 @@
 
   <script src="/scripts/main.js"></script>
   <script src="/scripts/analytics.js"></script>
+  <script src="/scripts/commande-dossier.js" defer></script>
   <script src="/scripts/commande.js" defer></script>
 </body>
 </html>
