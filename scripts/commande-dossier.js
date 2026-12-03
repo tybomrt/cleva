@@ -296,6 +296,7 @@
       zoneB.appendChild(banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900',
         'Informations de jeu manquantes',
         'Il manque ' + liste(manque) + '. Sans ces informations, vos invités ne pourront pas accéder aux plateformes du jeu, et donc pas jouer.'));
+      return; // une seule bannière à la fois : l'essentiel d'abord
     }
     var generique = [];
     if (temoins.length) generique.push(temoins.length === 2 ? 'les deux témoins' : temoins[0]);
