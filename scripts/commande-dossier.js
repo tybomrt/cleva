@@ -76,6 +76,12 @@
     ok.dataset.ok = '';
     ok.innerHTML = '<svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg>';
     tete.appendChild(ok);
+    var ko = el('span', 'hidden shrink-0 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center');
+    ko.dataset.erreur = '';
+    ko.innerHTML = '<svg class="h-3.5 w-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 2.8v4"/><path d="M6 9.2v.1"/></svg>';
+    ko.setAttribute('role', 'img');
+    ko.setAttribute('aria-label', 'À compléter');
+    tete.appendChild(ko);
     var action = el('button', 'shrink-0 -m-2 p-2 rounded-full text-ink-soft hover:text-ink transition-colors');
     action.type = 'button';
     action.dataset.action = '';
@@ -246,6 +252,7 @@
       { svg: CALENDRIER, trait: !!date });
     var badge = document.getElementById('dossier-badge');
     if (badge.dataset.etat === 'remplir') badge.textContent = faits + ' / 5 rempli';
+    appliquerErreurs(f);
     majBannieres(f);
   }
 
@@ -374,9 +381,11 @@
   var OK = '<svg class="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M6.8 10.2l2.2 2.2 4.2-4.6"/></svg>';
 
   // Retour après « Sauvegarder » ou une photo refusée, sous forme de bannière (rouge = erreur, verte = c'est fait).
+  var messageErreur = false;
   function message(titre, texte, erreur) {
     var m = document.getElementById('dossier-message');
     m.textContent = '';
+    messageErreur = false; // remis à true par envoyer() pour la bannière « Pas encore sauvegardé »
     if (!titre) return;
     m.appendChild(erreur
       ? banniere(ALERTE, 'border-red-200 bg-red-50 text-red-900', titre, texte)
@@ -422,29 +431,76 @@
     f.elements.wedding_date.value = d.wedding_date || commande.wedding_date || '';
   }
 
-  // Rend le premier problème (texte + champ à mettre en avant), ou null.
-  function verifier(f) {
-    if (!f.elements.wedding_date.value) return ['Il manque la date du mariage.', f.elements.wedding_date, 'date'];
-    if (f.elements.wedding_date.value < aujourdhui())
-      return ['Cette date est déjà passée. Une petite faute de frappe ?', f.elements.wedding_date, 'date'];
-    for (var i = 0; i < PERSONNES.length; i++) {
-      var p = PERSONNES[i];
+  // Tous les problèmes du formulaire : [{ role, name, msg }] (name = nom du champ, ou role + '_genre' pour il / elle).
+  function erreurs(f) {
+    var liste = [];
+    var d = f.elements.wedding_date.value;
+    if (!d) liste.push({ role: 'date', name: 'wedding_date', msg: 'Il manque la date du mariage.' });
+    else if (d < aujourdhui()) liste.push({ role: 'date', name: 'wedding_date', msg: 'Cette date est déjà passée. Une petite faute de frappe ?' });
+    PERSONNES.forEach(function (p) {
       var t = p.titre[0];
       // Témoins facultatifs (prénoms génériques à la place) ; mais un prénom donné demande « il » ou « elle ».
-      if (p.groupe === 'temoins' && !f.elements[p.role + '_prenom'].value.trim()) continue;
-      if (!f.querySelector('input[name="' + p.role + '_genre"]:checked'))
-        return ['Choisissez « il » ou « elle » pour ' + t + '.', f.querySelector('input[name="' + p.role + '_genre"]'), p.role];
-      if (!f.elements[p.role + '_prenom'].value.trim()) return ['Il manque le prénom de ' + t + '.', f.elements[p.role + '_prenom'], p.role];
-      if (p.nom && !f.elements[p.role + '_nom'].value.trim()) return ['Il manque le nom de ' + t + '.', f.elements[p.role + '_nom'], p.role];
-    }
-    return null;
+      if (p.groupe === 'temoins' && !f.elements[p.role + '_prenom'].value.trim()) return;
+      if (!f.elements[p.role + '_prenom'].value.trim()) liste.push({ role: p.role, name: p.role + '_prenom', msg: 'Il manque le prénom de ' + t + '.' });
+      if (p.nom && !f.elements[p.role + '_nom'].value.trim()) liste.push({ role: p.role, name: p.role + '_nom', msg: 'Il manque le nom de ' + t + '.' });
+      if (!genreDe(f, p.role)) liste.push({ role: p.role, name: p.role + '_genre', msg: 'Choisissez « il » ou « elle » pour ' + t + '.' });
+    });
+    return liste;
   }
+
+  // Après un « Sauvegarder » refusé, les erreurs restent signalées (et se mettent à jour à chaque saisie) :
+  // rond rouge « ! » sur la ligne pliée, champ en rouge. Elles s'effacent au fur et à mesure qu'on corrige.
+  var montrerErreurs = false;
+  var ROUGE = ['!border-red-500', 'bg-red-50'];
+
+  function appliquerErreurs(f) {
+    var liste = montrerErreurs ? erreurs(f) : [];
+    var noms = liste.map(function (e) { return e.name; });
+    var roles = liste.map(function (e) { return e.role; });
+    var champs = ['wedding_date'];
+    PERSONNES.forEach(function (p) { champs.push(p.role + '_prenom'); if (p.nom) champs.push(p.role + '_nom'); });
+    champs.forEach(function (n) {
+      var i = f.elements[n], ko = noms.indexOf(n) >= 0;
+      ROUGE.forEach(function (c) { i.classList.toggle(c, ko); });
+      i.previousSibling.classList.toggle('text-red-700', ko); // libellé
+      if (ko) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+    });
+    PERSONNES.forEach(function (p) {
+      var ko = noms.indexOf(p.role + '_genre') >= 0;
+      Array.prototype.forEach.call(f.querySelectorAll('input[name="' + p.role + '_genre"] + span'), function (sp) {
+        ROUGE.forEach(function (c) { sp.classList.toggle(c, ko); });
+      });
+      document.getElementById('dossier-q-' + p.role).classList.toggle('text-red-700', ko);
+    });
+    Array.prototype.forEach.call(zone.querySelectorAll('[data-ligne]'), function (li) {
+      var ko = roles.indexOf(li.dataset.ligne) >= 0;
+      li.querySelector('[data-erreur]').classList.toggle('hidden', !ko);
+      if (ko) li.querySelector('[data-ok]').classList.add('hidden');
+    });
+    // La bannière « Pas encore sauvegardé » suit les corrections, et s'efface quand tout est corrigé.
+    if (messageErreur) {
+      if (liste.length) { message('Pas encore sauvegardé', texteErreurs(liste), true); messageErreur = true; }
+      else message('');
+    }
+    return liste;
+  }
+
+  function texteErreurs(liste) {
+    return liste.length === 1 ? liste[0].msg : 'Il reste ' + liste.length + ' informations à compléter, signalées en rouge.';
+  }
+
 
   function envoyer(e) {
     e.preventDefault();
     var f = e.target;
-    var probleme = verifier(f);
-    if (probleme) { ouvrir(probleme[2]); message('Pas encore sauvegardé', probleme[0], true); probleme[1].focus(); return; }
+    montrerErreurs = true;
+    var liste = appliquerErreurs(f);
+    if (liste.length) {
+      message('Pas encore sauvegardé', texteErreurs(liste), true);
+      messageErreur = true;
+      return;
+    }
+    montrerErreurs = false;
     var data = { wedding_date: f.elements.wedding_date.value };
     PERSONNES.forEach(function (p) {
       data[p.role + '_prenom'] = f.elements[p.role + '_prenom'].value.trim();
