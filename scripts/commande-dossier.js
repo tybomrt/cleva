@@ -100,6 +100,8 @@
     badge.id = 'dossier-badge';
     tete.appendChild(badge);
     zone.appendChild(tete);
+    zone.appendChild(el('p', 'mt-2 text-ink-soft',
+      'Ces informations sont utilisées pendant l’escape game. Si vous ne les remplissez pas, le jeu utilisera des prénoms et des photos génériques.'));
 
 
     var f = el('form', 'mt-6 grid gap-6');
