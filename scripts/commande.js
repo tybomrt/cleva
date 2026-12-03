@@ -66,8 +66,6 @@
       point.classList.toggle('border-emerald-600', faite);
       point.classList.toggle('bg-primary', enCours);
       point.classList.toggle('border-primary', enCours);
-      point.classList.toggle('ring-4', enCours);
-      point.classList.toggle('ring-brick-200', enCours);
       point.classList.toggle('bg-white', aVenir);
       point.classList.toggle('border-line-strong', aVenir);
       li.querySelector('[data-check]').classList.toggle('hidden', !faite);
