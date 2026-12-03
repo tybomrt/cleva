@@ -6,10 +6,10 @@
   var message = document.getElementById('commande-message');
   var resultat = document.getElementById('commande-resultat');
   var ORDRE = ['TO_PREPARE', 'PREPARING', 'SENT'];
-  var TEXTES = {
-    TO_PREPARE: ['Commande bien reçue', 'On l’a dans nos tablettes. Prochaine étape : on prépare vos boîtes.'],
-    PREPARING: ['On prépare vos boîtes', 'Énigmes, cadenas, petites attentions : tout est en train d’être assemblé avec soin.'],
-    SENT: ['C’est parti !', 'Vos boîtes ont quitté le studio'],
+  var TITRES = {
+    TO_PREPARE: 'Commande bien reçue',
+    PREPARING: 'On prépare vos boîtes',
+    SENT: 'C’est parti !',
   };
   var ERREURS = {
     none: 'On ne trouve pas cette commande. Vérifiez le numéro (dans le mail qu’on vous a envoyé) et l’e-mail utilisé pour payer.',
@@ -32,11 +32,9 @@
   }
 
   function afficher(o) {
-    var t = TEXTES[o.status] || TEXTES.TO_PREPARE;
     el('commande-titre').textContent = 'Commande ' + o.number;
     el('commande-autre').classList.remove('hidden');
-    el('commande-r-titre').textContent = t[0];
-    el('commande-r-texte').textContent = t[1];
+    el('commande-r-titre').textContent = TITRES[o.status] || TITRES.TO_PREPARE;
     var rang = ORDRE.indexOf(o.status);
     Array.prototype.forEach.call(resultat.querySelectorAll('[data-etape]'), function (li, i) {
       var barre = li.querySelector('[data-barre]');
