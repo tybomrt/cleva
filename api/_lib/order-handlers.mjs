@@ -13,7 +13,7 @@ export function makeOrderHandler(deps) {
   return async function handler(req, res) {
     if (req.method !== 'POST') return send(res, 405, { status: 'error' });
     try {
-      const key = deps.emailKey();
+      const key = String(deps.emailKey() || '').trim(); // un retour à la ligne copié avec la clé ne doit rien casser
       if (!key) throw new Error('ORDER_EMAIL_KEY manquant');
       // Compteur séparé de celui de l'écran « Retrouver le dossier » (même table d'essais).
       if (!(await limiter.hit(deps.ipHash('commande|' + clientIp(req))))) return send(res, 429, { status: 'wait' });

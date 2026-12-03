@@ -99,3 +99,8 @@ test('clé vide → 500, jamais de comparaison', async () => {
   assert.equal(r.status, 500);
   assert.deepEqual(r.json, { status: 'error' });
 });
+
+test('clé avec un retour à la ligne (copiée dans Vercel) → reconnue quand même', async () => {
+  const r = await call(handler({ key: KEY + '\n' }), { numero: 'CLV-2607G68J', email: 'camille@example.com' });
+  assert.equal(r.json.status, 'ok');
+});
