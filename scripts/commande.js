@@ -34,6 +34,7 @@
   function afficher(o) {
     var t = TEXTES[o.status] || TEXTES.TO_PREPARE;
     el('commande-r-numero').textContent = o.number;
+    el('commande-titre').textContent = 'Commande ' + o.number;
     el('commande-r-titre').textContent = t[0];
     el('commande-r-texte').textContent = t[1];
     var rang = ORDRE.indexOf(o.status);
@@ -77,6 +78,7 @@
   el('commande-autre').addEventListener('click', function () {
     resultat.classList.add('hidden');
     form.classList.remove('hidden');
+    el('commande-titre').textContent = 'Ma commande';
     document.dispatchEvent(new CustomEvent('commande:fermee'));
     try { localStorage.removeItem(MEMOIRE); } catch (e) { /* tant pis */ }
     form.reset();
