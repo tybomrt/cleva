@@ -58,3 +58,17 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   token_hash  text PRIMARY KEY,
   expires_at  timestamptz NOT NULL
 );
+
+-- Copie réduite des commandes de cleva gestion (NAS), pour la page /commande. Écrite seulement par le NAS.
+-- Aucune donnée client en clair : l'e-mail n'y est que sous forme d'empreinte.
+CREATE TABLE IF NOT EXISTS order_status (
+  number        text PRIMARY KEY,                -- CLV-…
+  email_hash    text NOT NULL,                   -- HMAC-SHA256(ORDER_EMAIL_KEY, e-mail normalisé), hex
+  status        text NOT NULL CHECK (status IN ('TO_PREPARE', 'PREPARING', 'SENT')),
+  wedding_date  date,                            -- vide si inconnue
+  box_count     int  NOT NULL,
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+-- Rôle du NAS (à créer une fois dans la console Neon, mot de passe jamais dans le dépôt) :
+--   CREATE ROLE cleva_gestion LOGIN PASSWORD '…';
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON order_status TO cleva_gestion;
