@@ -8,7 +8,7 @@ import { memoryStore } from '../api/_lib/dossier-core.mjs';
 
 const KEY = 'cle-de-test';
 const ROW = {
-  number: 'CLV-2607G68J', email_hash: emailHash('camille@example.com', KEY),
+  number: 'CLV-2607G68J', email: 'camille@example.com',
   status: 'PREPARING', wedding_date: '2027-06-12', box_count: 8,
 };
 const NO_DATE = { ...ROW, number: 'CLV-2608K17T', wedding_date: null };
@@ -54,7 +54,7 @@ test('empreinte : vecteur commun avec cleva gestion', () => {
 test('bon numéro + bon e-mail → statut, sans l’empreinte', async () => {
   const r = await call(handler(), { numero: 'CLV-2607G68J', email: 'camille@example.com' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json, { status: 'ok', order: { number: 'CLV-2607G68J', status: 'PREPARING', wedding_date: '2027-06-12', box_count: 8 }, dossier: null });
+  assert.deepEqual(r.json, { status: 'ok', order: { number: 'CLV-2607G68J', status: 'PREPARING', wedding_date: '2027-06-12', box_count: 8, annulation_demandee: null, annulation_origine: null, rembourse_le: null, ordered_at: null }, dossier: null });
   assert.equal(r.headers['cache-control'], 'no-store');
 });
 

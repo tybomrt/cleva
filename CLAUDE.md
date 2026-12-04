@@ -105,6 +105,11 @@ Paiement externe via Stripe (lien existant, ne pas recréer de logique de paieme
   par Tybo (mail automatique : plus tard).
 - Fonction `api/commande.mjs`, logique dans `api/_lib/order-core.mjs` et `order-handlers.mjs` (testée : `npm test`).
   Mauvais e-mail, numéro inconnu ou mal formé : toujours la même réponse. 10 essais / 10 min / IP.
+- cleva gestion (appli sur le NAS) a sa base dans le même projet Neon, schéma `gestion` (rôle `cleva_gestion`) depuis le
+  4 décembre 2026. Le site lit et écrit directement `gestion."Order"` (variable `ORDERS_DATABASE_URL`, rôle `cleva_site`,
+  droits par colonne, jamais le statut) : suivi, espace Livraison (code par mail), annulation (avant l'envoi) et
+  rétractation (après). Annulation / rétractation → la base passe la commande en « Annulée » (trigger de gestion) ;
+  Tybo rembourse dans Stripe puis la passe en « Remboursée ». Note de reprise : `docs/reprise-2026-12-04.md`.
 - Les données viennent de **cleva gestion** (NAS), qui recopie après chaque synchro Stripe et chaque modification une
   version réduite de ses commandes dans la table Neon `order_status` (numéro, empreinte HMAC de l'e-mail, statut, date,
   boîtes : jamais nom, adresse, téléphone ni montant). Le site ne fait que lire cette table ; seul le NAS l'écrit (il en

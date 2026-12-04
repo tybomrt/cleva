@@ -75,7 +75,7 @@ test('vue client : données, photos en data URL, verrouillé après la date', ()
 
 /* ---------- Serveur (POST /api/commande) ---------- */
 
-const ORDER = { number: 'CLV-2607G68J', email_hash: emailHash('camille@example.com', KEY), status: 'PREPARING', wedding_date: null, box_count: 8 };
+const ORDER = { number: 'CLV-2607G68J', email: 'camille@example.com', status: 'PREPARING', wedding_date: null, box_count: 8 };
 
 function env() {
   const saved = new Map(); // numéro → { row, photos }

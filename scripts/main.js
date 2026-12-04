@@ -257,6 +257,7 @@
       var data = {
         nom: form.nom.value.trim(),
         email: email.value.trim(),
+        numero: form.numero.value.trim(),
         commande: form.commande.value,
         reception: form.reception.value,
         message: form.message.value.trim(),

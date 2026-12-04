@@ -30,7 +30,34 @@ export function sameHash(a, b) {
 
 // Ce que la page reçoit : jamais l'empreinte.
 export function publicOrder(row) {
-  return { number: row.number, status: row.status, wedding_date: row.wedding_date || null, box_count: row.box_count };
+  return {
+    number: row.number, status: row.status, wedding_date: row.wedding_date || null, box_count: row.box_count,
+    annulation_demandee: row.cancel_requested_at || null, // date ISO de l'annulation (site ou gestion), ou null
+    annulation_origine: row.cancel_source || null, // 'client' (annulée sur la page), 'retractation', ou null (gestion)
+    rembourse_le: row.refunded_at || null, // date ISO du passage en « Remboursée » dans gestion, ou null
+    ordered_at: row.ordered_at || null, // date ISO de la commande (frise « Commande reçue »)
+  };
+}
+
+// Raisons d'annulation proposées sur la page (liste obligatoire ; « Autre » sans précision = pas de justification,
+// le client n'a pas à se justifier : article L.221-18 du Code de la consommation).
+export const CANCEL_REASONS = {
+  annule: 'Le mariage est annulé',
+  reporte: 'Le mariage est reporté',
+  boites: 'Le nombre de boîtes n’est pas le bon',
+  interet: 'Le produit ne m’intéresse plus',
+  autre: 'Autre',
+};
+const MAX_PRECISION = 500;
+
+// { raison, precision } → { ok: true, text } (« Autre : … » si précisé) ou { ok: false }.
+export function cancelReason(raison, precision) {
+  if (typeof raison !== 'string' || !Object.hasOwn(CANCEL_REASONS, raison)) return { ok: false };
+  const label = CANCEL_REASONS[raison];
+  if (raison !== 'autre') return { ok: true, text: label };
+  const p = typeof precision === 'string' ? precision.trim().replace(/\s+/g, ' ') : '';
+  if (p.length > MAX_PRECISION) return { ok: false };
+  return { ok: true, text: p ? label + ' : ' + p : label };
 }
 
 // Lien de suivi envoyé par mail : cleva-games.fr/commande#CLV-2607G68J.<jeton>. Le jeton signe le numéro avec
