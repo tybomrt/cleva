@@ -1,4 +1,8 @@
 // Fonction serverless Vercel — formulaire de rétractation (legal/retractation.html)
+// En .mjs (en .js, Vercel la convertit en CommonJS et l'import de api/_lib/ plante au chargement).
+//
+// Si le numéro de commande (facultatif) et l'e-mail sont ceux d'une commande envoyée, la rétractation est aussi
+// enregistrée : la commande passe en « Annulée » dans cleva gestion (api/_lib/order-handlers.mjs, makeRetractionMatcher).
 //
 // Envoie deux emails via le SMTP OVH de cleva-games.fr :
 //   1. la notification de rétractation à contact@cleva-games.fr
@@ -10,6 +14,7 @@
 //   CONTACT_EMAIL (optionnel, défaut : contact@cleva-games.fr)
 
 import nodemailer from 'nodemailer';
+import { retractionMatcher } from './_lib/live.mjs';
 
 // Exécute la fonction en Europe plutôt qu'aux USA par défaut : le serveur
 // SMTP OVH est en France, chaque aller-retour SMTP traverserait sinon
@@ -20,7 +25,7 @@ export const config = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_LEN = { nom: 200, email: 200, commande: 100, reception: 100, message: 2000 };
+const MAX_LEN = { nom: 200, email: 200, numero: 40, commande: 100, reception: 100, message: 2000 };
 
 function clean(value, maxLen) {
   if (typeof value !== 'string') return '';
@@ -41,6 +46,7 @@ export default async function handler(req, res) {
 
   const nom = clean(body.nom, MAX_LEN.nom);
   const email = clean(body.email, MAX_LEN.email);
+  const numero = clean(body.numero, MAX_LEN.numero);
   const commande = clean(body.commande, MAX_LEN.commande);
   const reception = clean(body.reception, MAX_LEN.reception);
   const message = clean(body.message, MAX_LEN.message);
@@ -50,6 +56,19 @@ export default async function handler(req, res) {
   }
 
   const contactEmail = process.env.CONTACT_EMAIL || 'contact@cleva-games.fr';
+
+  // Une panne de la base ne doit jamais empêcher la rétractation (le mail part quand même, Tybo traite à la main).
+  let enregistree = false;
+  try {
+    enregistree = numero ? await retractionMatcher({ numero, email }) : false;
+  } catch (err) {
+    console.error('retraction match error', err);
+  }
+
+  if (!process.env.SMTP_HOST) { // en local : pas de SMTP, les mails sont seulement décrits dans le terminal
+    console.log('[local] rétractation (formulaire) ' + (numero || 'sans numéro') + ' : ' + (enregistree ? 'commande passée en « Annulée »' : 'commande non reconnue') + ', mails à ' + contactEmail + ' et ' + email);
+    return res.status(200).json({ ok: true });
+  }
 
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -69,6 +88,7 @@ export default async function handler(req, res) {
   const recap =
     'Nom : ' + nom + '\n' +
     'Email : ' + email + '\n' +
+    (numero ? 'Numéro de commande : ' + numero + '\n' : '') +
     'Commande passée le : ' + commande + '\n' +
     (reception ? 'Produit reçu le : ' + reception + '\n' : '') +
     (message ? '\nMessage :\n' + message + '\n' : '');
@@ -83,7 +103,10 @@ export default async function handler(req, res) {
         to: contactEmail,
         replyTo: email,
         subject: 'Rétractation — ' + nom,
-        text: 'Nouvelle demande de rétractation reçue via le site.\n\n' + recap
+        text: 'Nouvelle demande de rétractation reçue via le site.\n\n' + recap +
+          (enregistree
+            ? '\nLa commande est passée en « Annulée » dans cleva gestion.\n'
+            : '\nCommande non reconnue (numéro absent, faux, ou commande pas encore envoyée) : à traiter à la main dans cleva gestion.\n')
       }),
       transporter.sendMail({
         from: '"cleva." <' + process.env.SMTP_USER + '>',

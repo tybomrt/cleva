@@ -5,6 +5,7 @@
   var bouton = document.getElementById('commande-bouton');
   var message = document.getElementById('commande-message');
   var resultat = document.getElementById('commande-resultat');
+  var derniereAuth = null; // pour réafficher la commande après une annulation
   var ORDRE = ['TO_PREPARE', 'PREPARING', 'SENT'];
   var ERREURS = {
     none: 'On ne trouve pas cette commande. Vérifiez le numéro (dans le mail qu’on vous a envoyé) et l’e-mail utilisé pour payer.',
@@ -50,6 +51,64 @@
 
   function jourMois(d) { return dateLongue(d).replace(/ \d{4}$/, ''); } // « 11 janvier »
 
+  // Jour en France d'une date ISO avec heure : « 4 décembre 2026 ».
+  function jourParis(iso) {
+    return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+  }
+
+  // Frise d'une commande annulée : reçue → annulée (ou rétractation reçue) → remboursement : prévu avant J+14 pour une
+  // annulation, à réception des boîtes pour une rétractation ; « Remboursée le … » une fois passée en « Remboursée »
+  // dans cleva gestion.
+  function friseAnnulee(o) {
+    var rembourse = o.status === 'REFUNDED';
+    var retractation = o.annulation_origine === 'retractation';
+    var avant = o.annulation_demandee ? jourParis(new Date(Date.parse(o.annulation_demandee) + 14 * 864e5).toISOString()) : '';
+    var etapes = [
+      { nom: 'Commande reçue', quand: o.ordered_at ? dateHeure(o.ordered_at) : '', faite: true },
+      { nom: retractation ? 'Rétractation reçue' : 'Commande annulée', quand: o.annulation_demandee ? 'le ' + jourParis(o.annulation_demandee) : '', faite: true },
+      rembourse
+        ? { nom: 'Remboursée', quand: o.rembourse_le ? 'le ' + jourParis(o.rembourse_le) : '', faite: true }
+        : { nom: retractation ? 'Remboursement à réception des boîtes' : (avant ? 'Remboursement prévu avant le ' + avant : 'Remboursement en cours'), quand: '', faite: false },
+    ];
+    var ol = document.createElement('ol');
+    ol.id = 'commande-frise-annulee';
+    ol.className = 'mt-6';
+    ol.setAttribute('aria-label', 'Étapes de l’annulation');
+    etapes.forEach(function (e, i) {
+      var li = document.createElement('li');
+      li.className = 'relative flex gap-4' + (i < etapes.length - 1 ? ' pb-6' : '');
+      if (i < etapes.length - 1) {
+        var trait = document.createElement('span');
+        trait.className = 'absolute left-[9px] top-7 bottom-0 w-0.5 ' + (etapes[i + 1].faite ? 'bg-emerald-600' : 'bg-line-strong');
+        trait.setAttribute('aria-hidden', 'true');
+        li.appendChild(trait);
+      }
+      var point = document.createElement('span');
+      point.setAttribute('aria-hidden', 'true');
+      point.className = 'relative mt-1 h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ' +
+        (e.faite ? 'bg-emerald-600 border-emerald-600' : 'bg-primary border-primary');
+      point.innerHTML = e.faite
+        ? '<svg class="h-3 w-3 text-white" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg>'
+        : '<span class="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping"></span>';
+      li.appendChild(point);
+      var texte = document.createElement('div');
+      var nom = document.createElement('p');
+      nom.className = i === etapes.length - 1 ? 'font-semibold' : 'text-ink-soft';
+      nom.textContent = e.nom;
+      texte.appendChild(nom);
+      if (e.quand) {
+        var q = document.createElement('p');
+        q.className = 'text-sm text-ink-soft';
+        q.textContent = e.quand;
+        texte.appendChild(q);
+      }
+      li.appendChild(texte);
+      if (i === etapes.length - 1) li.setAttribute('aria-current', 'step');
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
   function dateLongue(d) {
     return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
@@ -77,6 +136,22 @@
     titre.textContent = 'Commande ';
     titre.appendChild(num);
     el('commande-autre').classList.remove('hidden');
+    var n = o.box_count || 0;
+    el('commande-boites-nombre').textContent = n + (n > 1 ? ' boîtes' : ' boîte');
+    el('commande-boites').classList.toggle('hidden', !n || o.status === 'CANCELLED' || o.status === 'REFUNDED' || !!o.annulation_demandee);
+    derniereAuth = auth;
+    // Commande annulée (ou annulation demandée) : le suivi seul, centré et plus large ; ni « Commande », ni
+    // « Livraison », ni dossier de jeu (chaque script se masque de lui-même).
+    var annulee = o.status === 'CANCELLED' || o.status === 'REFUNDED' || !!o.annulation_demandee;
+    el('commande-annonce').textContent = '';
+    var frise = resultat.querySelector('[aria-label="Étapes de la commande"]');
+    frise.classList.toggle('hidden', annulee);
+    var ancienne = el('commande-frise-annulee');
+    if (ancienne) ancienne.remove();
+    if (annulee) frise.parentNode.insertBefore(friseAnnulee(o), frise);
+    var carte = resultat.firstElementChild;
+    ['lg:sticky', 'lg:top-[296px]'].forEach(function (c) { carte.classList.toggle(c, !annulee); });
+    ['w-full', 'max-w-2xl', 'mx-auto'].forEach(function (c) { carte.classList.toggle(c, annulee); });
     var rang = ORDRE.indexOf(o.status);
     var estime = o.status !== 'SENT' ? (o.estimated_ship_date || ENVOI_ESTIME) : '';
     var quand = { TO_PREPARE: o.ordered_at ? dateHeure(o.ordered_at) : '', SENT: o.sent_at ? 'le ' + dateLongue(o.sent_at) : '' };
@@ -119,6 +194,7 @@
     var lien = o.status === 'SENT' && /^https:\/\//.test(o.tracking_url || '') ? o.tracking_url : '';
     suivi.href = lien || '#';
     suivi.classList.toggle('hidden', !lien);
+    if (annulee) el('commande-r-resume').textContent = o.status === 'REFUNDED' ? 'Remboursée' : 'Annulée';
     plierSuivi(false); // dépliée par défaut ; commande-dossier.js la replie s'il reste des infos de jeu à remplir
     form.classList.add('hidden');
     resultat.classList.remove('hidden');
@@ -146,6 +222,9 @@
       .catch(function () { erreur(ERREURS.error); })
       .then(function () { bouton.disabled = false; });
   }
+
+  // Annulation faite (scripts/commande-annulation.js) : on réaffiche la commande à jour, suivi seul.
+  document.addEventListener('commande:annulation', function (e) { afficher(e.detail.order, null, derniereAuth); });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

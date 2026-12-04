@@ -46,14 +46,91 @@ export async function getPhoto(id, role) {
   return { jpeg: Buffer.from(rows[0].b64, 'base64'), expires_at: rows[0].expires_at, archived_on: rows[0].archived_on };
 }
 
-// Suivi de commande : la copie réduite écrite par cleva gestion (table order_status).
+// Commandes : lues directement dans la base de cleva gestion (même projet Neon, schéma « gestion »), avec le rôle
+// restreint cleva_site (ORDERS_DATABASE_URL, « …&schema=gestion ») : il ne voit que les colonnes du suivi et de la
+// livraison, et ne peut modifier que le nom, l'adresse et le téléphone (droits posés par la migration de cleva gestion).
+let ordersFn = null, ordersSchema = null;
+function orders() {
+  if (!ordersFn) {
+    if (!process.env.ORDERS_DATABASE_URL) throw new Error('ORDERS_DATABASE_URL manquant');
+    const u = new URL(process.env.ORDERS_DATABASE_URL);
+    ordersSchema = u.searchParams.get('schema') || 'gestion';
+    if (!/^[a-z_]+$/.test(ordersSchema)) throw new Error('Schéma invalide');
+    u.searchParams.delete('schema');
+    ordersFn = neon(u.toString());
+  }
+  return ordersFn;
+}
 export async function findOrder(number) {
-  const rows = await sql()(
-    'SELECT number, email_hash, status, wedding_date::text AS wedding_date, box_count FROM order_status WHERE number = $1',
+  const q = orders();
+  const rows = await q(
+    `SELECT "number", "email", "status", "weddingDate" AS wedding_date, "boxCount" AS box_count, "name", "address", "phone",
+            to_char("customerEditedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS customer_edited_at,
+            to_char("cancelRequestedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS cancel_requested_at,
+            "cancelSource" AS cancel_source,
+            to_char("refundedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS refunded_at,
+            to_char("orderedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ordered_at
+       FROM ${ordersSchema}."Order" WHERE "number" = $1`,
     [number],
   );
   return rows[0] || null;
 }
+// Annulation (source 'client', avant l'envoi, avec sa raison) ou rétractation ('retractation', après l'envoi) :
+// enregistrée une seule fois → true si elle vient de l'être. La base fait alors passer la commande en « Annulée »
+// (règle de cleva gestion : le rôle du site ne peut pas changer le statut).
+export async function requestCancel(number, reason, source = 'client') {
+  const q = orders();
+  const statuses = source === 'retractation' ? ['SENT'] : ['TO_PREPARE', 'PREPARING'];
+  const rows = await q(
+    `UPDATE ${ordersSchema}."Order" SET "cancelRequestedAt" = now(), "cancelReason" = $2, "cancelSource" = $3, "updatedAt" = now()
+      WHERE "number" = $1 AND "cancelRequestedAt" IS NULL AND "status"::text = ANY($4::text[]) RETURNING 1`,
+    [number, reason, source === 'retractation' ? 'retractation' : 'client', statuses],
+  );
+  return rows.length > 0;
+}
+
+export async function updateDelivery(number, d) {
+  const q = orders();
+  await q(
+    `UPDATE ${ordersSchema}."Order" SET "name" = $2, "address" = $3, "phone" = $4, "customerEditedAt" = now(), "updatedAt" = now()
+      WHERE "number" = $1`,
+    [number, d.name, d.address, d.phone],
+  );
+}
+
+// Espace « Livraison » : codes envoyés par mail et accès temporaires (empreintes seulement), dans la base du site.
+export const codeStore = {
+  async get(number) {
+    const rows = await sql()(
+      `SELECT code_hash, (extract(epoch FROM expires_at) * 1000)::bigint AS expires_at, attempts,
+              (extract(epoch FROM window_start) * 1000)::bigint AS window_start, window_sends
+         FROM delivery_codes WHERE number = $1`,
+      [number],
+    );
+    if (!rows.length) return null;
+    const r = rows[0];
+    return { code_hash: r.code_hash, expires_at: Number(r.expires_at), attempts: r.attempts, window: { start: Number(r.window_start), sends: r.window_sends } };
+  },
+  async put(number, row) {
+    await sql()(
+      `INSERT INTO delivery_codes (number, code_hash, expires_at, attempts, window_start, window_sends)
+       VALUES ($1, $2, to_timestamp($3 / 1000.0), $4, to_timestamp($5 / 1000.0), $6)
+       ON CONFLICT (number) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at,
+         attempts = EXCLUDED.attempts, window_start = EXCLUDED.window_start, window_sends = EXCLUDED.window_sends`,
+      [number, row.code_hash, row.expires_at, row.attempts, row.window.start, row.window.sends],
+    );
+  },
+};
+export const sessionStore = {
+  async create(hash, number, expiresMs) {
+    await sql()('INSERT INTO delivery_sessions (token_hash, number, expires_at) VALUES ($1, $2, to_timestamp($3 / 1000.0))', [hash, number, expiresMs]);
+    if (Math.random() < 0.1) await sql()('DELETE FROM delivery_sessions WHERE expires_at < now()'); // ménage
+  },
+  async find(hash, nowMs) {
+    const rows = await sql()('SELECT number FROM delivery_sessions WHERE token_hash = $1 AND expires_at > to_timestamp($2 / 1000.0)', [hash, nowMs]);
+    return rows.length ? rows[0].number : null;
+  },
+};
 
 // Dossier de jeu rempli par le client (/commande) : le mariage relié à la commande, et ses photos.
 export async function findClientDossier(number) {

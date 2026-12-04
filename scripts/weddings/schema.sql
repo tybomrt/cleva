@@ -79,3 +79,20 @@ CREATE TABLE IF NOT EXISTS order_status (
 -- Rôle du NAS (à créer une fois dans la console Neon, mot de passe jamais dans le dépôt) :
 --   CREATE ROLE cleva_gestion LOGIN PASSWORD '…';
 --   GRANT SELECT, INSERT, UPDATE, DELETE ON order_status TO cleva_gestion;
+
+-- Espace « Livraison » de /commande (décembre 2026) : code à 6 chiffres envoyé par mail, puis accès de 2 h pour voir et
+-- modifier l'adresse de livraison (dans la base de cleva gestion). Seulement des empreintes, jamais le code ni le jeton.
+CREATE TABLE IF NOT EXISTS delivery_codes (
+  number        text PRIMARY KEY,               -- CLV-…
+  code_hash     text,                           -- HMAC du code ; vide une fois utilisé
+  expires_at    timestamptz NOT NULL,           -- 15 minutes après l'envoi
+  attempts      int NOT NULL DEFAULT 0,         -- 5 erreurs : code bloqué
+  window_start  timestamptz NOT NULL,           -- 3 envois par heure au plus
+  window_sends  int NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS delivery_sessions (
+  token_hash  text PRIMARY KEY,                 -- SHA-256 du jeton donné à la page
+  number      text NOT NULL,
+  expires_at  timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS delivery_sessions_expires_idx ON delivery_sessions (expires_at);

@@ -12,6 +12,17 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dossierHandler, photoHandler, adminHandler, cronHandler, orderHandler } from '../api/_lib/live.mjs';
+import retraction from '../api/retraction.mjs';
+
+// /api/retraction est écrite pour Vercel (req.body déjà lu, res.status().json()) : on recrée ces aides ici.
+async function withJson(req, res, fn) {
+  let raw = '';
+  for await (const chunk of req) raw += chunk;
+  try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
+  res.status = (code) => { res.statusCode = code; return res; };
+  res.json = (data) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
+  return fn(req, res);
+}
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.env.PORT) || 4176;
@@ -29,6 +40,7 @@ createServer(async (req, res) => {
   if (path === '/api/admin') return adminHandler(req, res);
   if (path === '/api/cron-weddings') return cronHandler(req, res);
   if (path === '/api/commande') return orderHandler(req, res);
+  if (path === '/api/retraction') return withJson(req, res, retraction);
 
   // Fichiers statiques, jamais de fichier caché (.env…) ni de sortie de la racine.
   let file = normalize(join(ROOT, path));

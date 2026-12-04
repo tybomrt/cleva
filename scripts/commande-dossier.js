@@ -565,6 +565,17 @@
   }
 
   document.addEventListener('commande:affichee', function (ev) {
+    // Commande annulée (ou annulation demandée) : plus de jeu à personnaliser, le dossier et ses bannières disparaissent.
+    var o = ev.detail.order;
+    if (o.status === 'CANCELLED' || o.status === 'REFUNDED' || o.annulation_demandee) {
+      zone.classList.add('hidden');
+      zone.textContent = '';
+      document.getElementById('commande-resultat').classList.remove(DEUX_COLONNES);
+      document.getElementById('dossier-bannieres').textContent = '';
+      banniereAffichee = null;
+      document.dispatchEvent(new CustomEvent('suivi:plier', { detail: false }));
+      return;
+    }
     commande = ev.detail.order;
     auth = ev.detail.auth;
     construire();

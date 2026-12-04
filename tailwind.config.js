@@ -9,7 +9,7 @@
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './produit.html', './commande.html', './scripts/commande.js', './scripts/commande-dossier.js', './legal/*.html'],
+  content: ['./index.html', './produit.html', './commande.html', './scripts/commande.js', './scripts/commande-dossier.js', './scripts/commande-livraison.js', './scripts/commande-annulation.js', './legal/*.html'],
   theme: {
     extend: {
       fontFamily: {
