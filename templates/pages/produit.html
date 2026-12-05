@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Boîte escape game de mariage : 1 par table, dès 25 € | cleva.</title>
-  <meta name="description" content="Le contenu de la boîte d'escape game cleva. (énigmes + cadenas), comment se joue le jeu pendant le repas de mariage, et combien de boîtes prévoir : 1 pour 6 à 10 invités, de 25 à 30 €." />
+  <meta name="description" content="Le contenu de la boîte d'escape game cleva. (énigmes + cadenas), comment se joue le jeu pendant le repas de mariage, et combien de boîtes prévoir : 1 pour 6 à 10 invités, de 25 à 30 €, personnalisation à vos prénoms comprise." />
 
   <meta property="og:type" content="product" />
   <meta property="og:site_name" content="cleva." />
@@ -23,7 +23,7 @@
     "@context": "https://schema.org",
     "@type": "Product",
     "name": "cleva.",
-    "description": "Escape game à jouer pendant le repas de mariage. Une boîte d'énigmes et un cadenas par table, à raison d'une boîte pour 6 à 10 invités.",
+    "description": "Escape game à jouer pendant le repas de mariage. Une boîte d'énigmes et un cadenas par table, à raison d'une boîte pour 6 à 10 invités. Le jeu se personnalise avec les prénoms et les photos des mariés et des témoins.",
     "image": [
       "https://www.cleva-games.fr/assets/images/produit-01.webp",
       "https://www.cleva-games.fr/assets/images/produit-02.webp",
@@ -157,32 +157,44 @@
       <!-- Infos + achat : 35% -->
       <div class="reveal-on-load reveal-on-load-1 lg:w-[35%] px-8 pb-6 pt-10 sm:pb-6 lg:pt-32">
         <p class="font-sans uppercase tracking-[0.16em] text-sm text-primary font-bold">
-          Précommande — livraison <span data-livraison></span>
+          Livraison <span data-livraison></span>
         </p>
         <h1 class="font-display text-display-lg mt-4">cleva.</h1>
         <p class="mt-4 text-2xl text-ink-soft">
-          Les alliances ont disparu. Heureusement, les invités sont restés pour vous aider.
+          Les cadeaux pour les invités sont enfermés dans un coffre. À eux d'en trouver le code.
         </p>
 
         <div class="mt-8 rounded-3xl bg-surface p-6 sm:p-8">
           <p class="text-base font-semibold text-ink">Comptez une boîte par table de 6 à 10 invités.</p>
           <div class="mt-6 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="inline-flex items-center rounded-xl border border-line-strong bg-background">
-                <button type="button" id="qte-moins" aria-label="Retirer une table"
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg leading-none disabled:opacity-30 disabled:cursor-not-allowed">−</button>
-                <input id="qte-tables" type="number" inputmode="numeric" min="1" max="15" step="1" value="1"
-                       class="w-6 border-0 bg-transparent p-0 text-center text-base tabular-nums focus:outline-none" />
-                <button type="button" id="qte-plus" aria-label="Ajouter une table"
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg leading-none">+</button>
-              </div>
-              <span id="qte-custom-titre" class="font-sans text-xl">table</span>
+            <!-- Nombre de tables : liste déroulante (1 à 15, un lien Stripe par quantité, cf. scripts/main.js). -->
+            <div class="relative">
+              <label for="qte-tables" class="sr-only">Nombre de tables</label>
+              <select id="qte-tables"
+                      class="h-11 appearance-none rounded-xl border border-line-strong bg-background pl-4 pr-10 font-sans text-base text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="1" selected>1 table</option>
+                <option value="2">2 tables</option>
+                <option value="3">3 tables</option>
+                <option value="4">4 tables</option>
+                <option value="5">5 tables</option>
+                <option value="6">6 tables</option>
+                <option value="7">7 tables</option>
+                <option value="8">8 tables</option>
+                <option value="9">9 tables</option>
+                <option value="10">10 tables</option>
+                <option value="11">11 tables</option>
+                <option value="12">12 tables</option>
+                <option value="13">13 tables</option>
+                <option value="14">14 tables</option>
+                <option value="15">15 tables</option>
+              </select>
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <span id="qte-custom-price" class="font-sans font-bold text-3xl">30&nbsp;€</span>
           </div>
 
           <a id="qte-cta" href="https://buy.stripe.com/eVqdR875qbkY91U3lK8k801" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-primary px-10 py-5 text-lg font-semibold text-white hover:bg-primary-hover transition-colors">
-            Précommander
+            Commander
           </a>
 
           <dl class="mt-3 space-y-0.5 text-[14px]">
@@ -211,6 +223,7 @@
               <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span>Le jeu d'énigmes complet, prêt à jouer</span></li>
               <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span>Le cadenas qui verrouille votre coffre</span></li>
               <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span>Les instructions, à poser sur la table</span></li>
+              <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span>La personnalisation avec vos prénoms et photos</span></li>
             </ul>
           </div>
         </details>
@@ -238,18 +251,19 @@
             <span class="shrink-0 inline-flex transition-transform group-open:rotate-90"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
           </summary>
           <div class="accordion-content">
-            <dl class="mt-5 space-y-2 text-[1rem]">
-              <div class="flex justify-between gap-4">
-                <dt class="text-ink-soft">Livraison estimée</dt>
+            <!-- Grille commune aux 3 lignes : les réponses démarrent toutes à la même position. -->
+            <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[1rem]">
+              <div class="contents">
+                <dt class="text-ink-soft whitespace-nowrap">Livraison estimée</dt>
                 <dd class="font-medium" data-livraison></dd>
               </div>
-              <div class="flex justify-between gap-4">
-                <dt class="text-ink-soft">Zone de livraison</dt>
+              <div class="contents">
+                <dt class="text-ink-soft whitespace-nowrap">Zone de livraison</dt>
                 <dd class="font-medium">France métropolitaine</dd>
               </div>
-              <div class="flex justify-between gap-4">
-                <dt class="text-ink-soft">Rétractation</dt>
-                <dd class="font-medium text-right">14 jours après réception</dd>
+              <div class="contents">
+                <dt class="text-ink-soft whitespace-nowrap">Rétractation</dt>
+                <dd class="font-medium">14 jours après réception</dd>
               </div>
             </dl>
             <p class="mt-4 text-[1rem] text-ink-soft">
@@ -261,13 +275,25 @@
       </div>
     </section>
 
-    <!-- ================= Difficulté ================= -->
-    <section class="reveal content-max py-16 sm:py-24">
-      <div class="rounded-2xl sm:rounded-3xl bg-surface px-8 py-16 sm:px-16 sm:py-24 text-center">
-        <p class="font-sans text-[1.25rem] font-bold uppercase tracking-[0.16em] text-primary">Le niveau</p>
-        <p class="mt-4 font-display text-display-md max-w-[28ch] mx-auto">
-          Difficile&nbsp;? Disons que le champagne aide autant qu'il complique.
-        </p>
+    <!-- ================= L'histoire ================= -->
+    <!-- Présentée comme un courrier papier (clin d'œil au courrier du wedding planner glissé dans la boîte). -->
+    <section id="histoire" class="reveal content-max pt-24 sm:pt-32">
+      <h2 class="font-display text-display-md text-center">L'histoire</h2>
+      <div class="mt-12 mx-auto max-w-[680px] lg:-rotate-1 rounded-lg border border-[#EADFD3] bg-[#FBF7F1] px-7 py-10 sm:px-14 sm:py-14 shadow-[0_1px_2px_rgba(60,40,30,0.06),0_18px_40px_-12px_rgba(60,40,30,0.18)]">
+        <div class="text-[1.2rem] sm:text-[1.3rem] leading-[1.75] text-ink" style="font-family: 'Marcellus', serif;">
+          <p>Chers mariés,</p>
+          <p class="mt-4">
+            Je vous ai confié quelques dernières missions avant le grand jour, et j'y ai glissé des indices
+            pour trouver le code du cadenas qui ferme le coffre des cadeaux des invités. Je sais que vous
+            avez mille choses à faire&nbsp;: si vous manquez de temps, confiez-en le soin à vos invités.
+            Ils adoreront.
+          </p>
+          <p class="mt-6 text-right italic">Raphaël, votre wedding planner</p>
+          <p class="mt-8 text-[1rem] sm:text-[1.05rem] text-[#6B6560]">
+            PS&nbsp;: Certaines missions se font sur smartphone. Si la salle a du réseau ou du wifi, c'est l'idéal.
+            Sinon, j'ai prévu une solution de repli, un peu moins immersive.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -275,19 +301,33 @@
     <section id="mecanique" class="reveal content-max py-24 sm:py-32">
       <h2 class="font-display text-display-md">Ce qu'il y a dans la boîte</h2>
 
-      <div class="mt-12 grid gap-10 sm:grid-cols-3">
+      <div class="mt-12 grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <h3 class="font-sans font-semibold text-2xl">100&nbsp;% clé en main</h3>
-          <p class="mt-2 text-ink-soft">Vous déposez la boîte, le jeu se lance tout seul. Aucun animateur.</p>
+          <p class="mt-2 text-ink-soft">Vous déposez la boîte et le coffre sur la table. Le jeu se lance tout seul, sans aucun animateur.</p>
         </div>
         <div>
-          <h3 class="font-sans font-semibold text-2xl">Pensé pour la déco</h3>
-          <p class="mt-2 text-ink-soft">Sobre et élégante, la boîte s'intègre à une table dressée sans jurer.</p>
+          <h3 class="font-sans font-semibold text-2xl">Design sobre</h3>
+          <p class="mt-2 text-ink-soft">Sobre et élégante, la boîte s'intègre à une table dressée sans jurer avec votre décoration.</p>
         </div>
         <div>
-          <h3 class="font-sans font-semibold text-2xl">Collaboratif ou compétitif</h3>
-          <p class="mt-2 text-ink-soft">Chaque table joue de son côté — ou vous lancez un concours de rapidité.</p>
+          <h3 class="font-sans font-semibold text-2xl">Collaboratif</h3>
+          <p class="mt-2 text-ink-soft">Chaque table joue en équipe. Ou, si vous préférez, lancez une compétition entre les tables.</p>
         </div>
+        <div>
+          <h3 class="font-sans font-semibold text-2xl">Personnalisé</h3>
+          <p class="mt-2 text-ink-soft">Pour plus d'immersion, ajoutez vos prénoms et vos photos : ils apparaîtront dans certaines énigmes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Difficulté ================= -->
+    <section class="reveal content-max py-16 sm:py-24">
+      <div class="rounded-2xl sm:rounded-3xl bg-surface px-8 py-16 sm:px-16 sm:py-24 text-center">
+        <p class="font-sans text-[1.25rem] font-bold uppercase tracking-[0.16em] text-primary">Le niveau</p>
+        <p class="mt-4 font-display text-display-md max-w-[28ch] mx-auto">
+          Difficile&nbsp;? Disons que le champagne aide autant qu'il complique.
+        </p>
       </div>
     </section>
 
