@@ -1,13 +1,13 @@
 # cleva.
 
-> cleva. est un escape game physique conçu pour être joué pendant le repas d'un mariage. Une boîte de jeu par table (6 à 10 invités) : les invités doivent résoudre des énigmes pour trouver le code d'un cadenas et ouvrir un coffre contenant les cadeaux préparés par les mariés. Aucun animateur nécessaire, prêt à jouer directement.
+> cleva. est un escape game physique conçu pour être joué pendant le repas d'un mariage. Une boîte de jeu par table (6 à 10 invités) : les invités doivent résoudre des énigmes pour trouver le code d'un cadenas et ouvrir un coffre contenant les cadeaux préparés par les mariés. Aucun animateur nécessaire, prêt à jouer directement. Le jeu est personnalisable : après la commande, les mariés renseignent leurs prénoms et leurs photos (et ceux de leurs témoins, facultatif), qui apparaissent dans les énigmes.
 
-Prix : de 25 € à 30 € par boîte selon la quantité commandée. Précommande ouverte, livraison prévue à partir du 11 janvier 2027. Vente en France métropolitaine uniquement.
+Prix : de 25 € à 30 € par boîte selon la quantité commandée. Commandes ouvertes, livraison prévue à partir du 11 janvier 2027. Vente en France métropolitaine uniquement.
 
 ## Pages
 
 - [Accueil](https://www.cleva-games.fr/) : présentation du concept, comment ça fonctionne, avis clients, FAQ.
-- [Le produit](https://www.cleva-games.fr/produit) : détail du contenu de la boîte, tarifs par quantité, précommande.
+- [Le produit](https://www.cleva-games.fr/produit) : détail du contenu de la boîte, tarifs par quantité, commande.
 - [Conditions générales de vente](https://www.cleva-games.fr/legal/cgv)
 - [Mentions légales](https://www.cleva-games.fr/legal/mentions-legales)
 

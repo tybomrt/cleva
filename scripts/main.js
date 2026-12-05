@@ -168,6 +168,7 @@
     }
 
     qte.addEventListener('input', calculer);
+    qte.addEventListener('change', calculer);
     if (moins) moins.addEventListener('click', function () { pas(-1); });
     if (plus) plus.addEventListener('click', function () { pas(1); });
 
@@ -441,6 +442,23 @@
   }
 
   /* ------------------------------------------------------------------------
+     7 bis. Lien direct vers une question de la FAQ (ex. /#faq-internet,
+     depuis la page produit) : ouvre l'accordéon visé et le fait défiler à
+     l'écran, au chargement comme au changement d'ancre.
+     ---------------------------------------------------------------------- */
+  function initAccordionHash() {
+    function openFromHash() {
+      if (!location.hash) return;
+      var target = document.getElementById(location.hash.slice(1));
+      if (!target || target.tagName !== 'DETAILS') return;
+      target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  }
+
+  /* ------------------------------------------------------------------------
      8. Hero desktop : recadrage dynamique pour garder la boîte visible
 
      hero-desktop.webp est affichée en object-fit: cover sur une hauteur
@@ -645,6 +663,7 @@
     initBuybar();
     initReveal();
     initAccordion();
+    initAccordionHash();
   }
 
   if (document.readyState === 'loading') {
