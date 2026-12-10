@@ -127,31 +127,43 @@
 
   function initQuantite() {
     var qte = document.getElementById('qte-tables');
-    if (!qte) return;
+    var bouton = document.getElementById('qte-bouton');
+    var liste = document.getElementById('qte-liste');
+    if (!qte || !bouton || !liste) return;
 
-    var titre = document.getElementById('qte-custom-titre');
+    var boutonTables = document.getElementById('qte-bouton-tables');
     var prixAffiche = document.getElementById('qte-custom-price');
-    var moins = document.getElementById('qte-moins');
-    var plus = document.getElementById('qte-plus');
+    var barreAffiche = document.getElementById('qte-custom-barre');
     var cta = document.getElementById('qte-cta');
     var navCta = document.getElementById('nav-menu');
+    var options = Array.prototype.slice.call(liste.querySelectorAll('[role="option"]'));
+    var actif = 0; // index de l'option survolée / atteinte au clavier
 
-    function nombreActuel() {
-      var n = parseInt(qte.value, 10);
-      if (isNaN(n) || n < 1) n = 1;
-      return Math.min(n, QTE_MAX);
+    function euros(v) {
+      return Number(v).toLocaleString('fr-FR') + '\u00a0\u20ac';
     }
 
-    function calculer() {
-      var n = nombreActuel();
-      var prix = prixParBoite(n);
+    function choisir(index) {
+      var opt = options[index];
+      if (!opt) return;
+      var n = parseInt(opt.dataset.value, 10);
+      qte.value = n;
+      options.forEach(function (o, i) { o.setAttribute('aria-selected', i === index ? 'true' : 'false'); });
 
-      if (titre) titre.textContent = n > 1 ? 'tables' : 'table';
-      if (prixAffiche) {
-        prixAffiche.textContent = (n * prix).toLocaleString('fr-FR') + '\u00a0\u20ac';
+      if (boutonTables) boutonTables.textContent = n + (n > 1 ? ' tables' : ' table');
+      if (prixAffiche) prixAffiche.textContent = euros(n * prixParBoite(n));
+      if (barreAffiche) {
+        var plein = n * prixParBoite(1);
+        if (prixParBoite(n) < prixParBoite(1)) {
+          barreAffiche.innerHTML = '<span class="sr-only">au lieu de </span>' + euros(plein);
+          barreAffiche.classList.remove('hidden');
+          if (prixAffiche) prixAffiche.classList.add('text-primary');
+        } else {
+          barreAffiche.textContent = '';
+          barreAffiche.classList.add('hidden');
+          if (prixAffiche) prixAffiche.classList.remove('text-primary');
+        }
       }
-      if (moins) moins.disabled = n <= 1;
-      if (plus) plus.disabled = n >= QTE_MAX;
 
       var lien = LIENS_STRIPE[n];
       if (lien) {
@@ -160,19 +172,69 @@
       }
     }
 
-    function pas(delta) {
-      var n = parseInt(qte.value, 10);
-      if (isNaN(n)) n = 1;
-      qte.value = Math.max(1, Math.min(QTE_MAX, n + delta));
-      calculer();
+    function activer(index) {
+      actif = Math.max(0, Math.min(options.length - 1, index));
+      options.forEach(function (o, i) { o.classList.toggle('is-active', i === actif); });
+      liste.setAttribute('aria-activedescendant', options[actif].id);
+      var o = options[actif];
+      if (o.offsetTop < liste.scrollTop) liste.scrollTop = o.offsetTop - 6;
+      else if (o.offsetTop + o.offsetHeight > liste.scrollTop + liste.clientHeight) {
+        liste.scrollTop = o.offsetTop + o.offsetHeight - liste.clientHeight + 6;
+      }
     }
 
-    qte.addEventListener('input', calculer);
-    qte.addEventListener('change', calculer);
-    if (moins) moins.addEventListener('click', function () { pas(-1); });
-    if (plus) plus.addEventListener('click', function () { pas(1); });
+    function indexChoisi() {
+      return Math.max(0, parseInt(qte.value, 10) - 1);
+    }
 
-    calculer();
+    function ouvrir() {
+      liste.hidden = false;
+      bouton.setAttribute('aria-expanded', 'true');
+      activer(indexChoisi());
+      liste.focus({ preventScroll: true });
+    }
+
+    function fermer(rendreFocus) {
+      if (liste.hidden) return;
+      liste.hidden = true;
+      bouton.setAttribute('aria-expanded', 'false');
+      if (rendreFocus) bouton.focus();
+    }
+
+    bouton.addEventListener('click', function () {
+      if (liste.hidden) ouvrir(); else fermer(true);
+    });
+
+    bouton.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        ouvrir();
+      }
+    });
+
+    options.forEach(function (o, i) {
+      o.addEventListener('mousemove', function () { if (actif !== i) activer(i); });
+      o.addEventListener('click', function () { choisir(i); fermer(true); });
+    });
+
+    liste.addEventListener('keydown', function (e) {
+      switch (e.key) {
+        case 'ArrowDown': e.preventDefault(); activer(actif + 1); break;
+        case 'ArrowUp': e.preventDefault(); activer(actif - 1); break;
+        case 'Home': e.preventDefault(); activer(0); break;
+        case 'End': e.preventDefault(); activer(options.length - 1); break;
+        case 'Enter':
+        case ' ': e.preventDefault(); choisir(actif); fermer(true); break;
+        case 'Escape': e.preventDefault(); fermer(true); break;
+        case 'Tab': fermer(false); break;
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#qte-select')) fermer(false);
+    });
+
+    choisir(indexChoisi());
   }
 
   /* ------------------------------------------------------------------------

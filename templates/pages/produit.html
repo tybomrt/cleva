@@ -166,51 +166,162 @@
 
         <div class="mt-8 rounded-3xl bg-surface p-6 sm:p-8">
           <p class="text-base font-semibold text-ink">Comptez une boîte par table de 6 à 10 invités.</p>
-          <div class="mt-6 flex items-center justify-between gap-4">
-            <!-- Nombre de tables : liste déroulante (1 à 15, un lien Stripe par quantité, cf. scripts/main.js). -->
-            <div class="relative">
-              <label for="qte-tables" class="sr-only">Nombre de tables</label>
-              <select id="qte-tables"
-                      class="h-11 appearance-none rounded-xl border border-line-strong bg-background pl-4 pr-10 font-sans text-base text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary">
-                <option value="1" selected>1 table</option>
-                <option value="2">2 tables</option>
-                <option value="3">3 tables</option>
-                <option value="4">4 tables</option>
-                <option value="5">5 tables</option>
-                <option value="6">6 tables</option>
-                <option value="7">7 tables</option>
-                <option value="8">8 tables</option>
-                <option value="9">9 tables</option>
-                <option value="10">10 tables</option>
-                <option value="11">11 tables</option>
-                <option value="12">12 tables</option>
-                <option value="13">13 tables</option>
-                <option value="14">14 tables</option>
-                <option value="15">15 tables</option>
-              </select>
-              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <div class="mt-6 flex items-center justify-between gap-2 sm:gap-4">
+            <!-- Nombre de tables : liste déroulante maison (1 à 15, un lien Stripe par quantité, cf. scripts/main.js).
+                 Le bouton n'affiche que le nombre de tables ; la liste ouverte montre le prix et le prix barré
+                 (30 €/boîte) quand le tarif dégressif s'applique. -->
+            <div id="qte-select" class="relative">
+              <input type="hidden" id="qte-tables" value="10" />
+              <span id="qte-label" class="sr-only">Nombre de tables</span>
+              <button type="button" id="qte-bouton" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="qte-label qte-bouton"
+                      class="relative h-11 rounded-xl border border-line-strong bg-background pl-4 pr-10 text-left font-sans text-base text-ink cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary">
+                <span id="qte-bouton-tables">10 tables</span>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <ul id="qte-liste" role="listbox" tabindex="-1" aria-labelledby="qte-label" aria-activedescendant="qte-opt-10" hidden
+                  class="absolute left-0 top-full z-20 mt-1 w-56 max-h-72 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-background p-1 text-[15px] shadow-lg focus:outline-none">
+                  <li role="option" id="qte-opt-1" data-value="1" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>1 table</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5">30&nbsp;€</span>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-2" data-value="2" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>2 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5">60&nbsp;€</span>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-3" data-value="3" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>3 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5">90&nbsp;€</span>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-4" data-value="4" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>4 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5">120&nbsp;€</span>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-5" data-value="5" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>5 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">140&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>150&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-6" data-value="6" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>6 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">168&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>180&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-7" data-value="7" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>7 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">196&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>210&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-8" data-value="8" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>8 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">200&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>240&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-9" data-value="9" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>9 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">225&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>270&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-10" data-value="10" aria-selected="true"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>10 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">250&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>300&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-11" data-value="11" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>11 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">275&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>330&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-12" data-value="12" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>12 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">300&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>360&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-13" data-value="13" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>13 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">325&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>390&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-14" data-value="14" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>14 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">350&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>420&nbsp;€</s>
+                    </span>
+                  </li>
+                  <li role="option" id="qte-opt-15" data-value="15" aria-selected="false"
+                      class="qte-option flex h-12 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-ink">
+                    <span>15 tables</span>
+                    <span class="flex flex-col items-end">
+                      <span class="font-semibold leading-5 text-primary-hover">375&nbsp;€</span>
+                      <s class="text-xs leading-4 text-ink-soft"><span class="sr-only">au lieu de </span>450&nbsp;€</s>
+                    </span>
+                  </li>
+              </ul>
             </div>
-            <span id="qte-custom-price" class="font-sans font-bold text-3xl">30&nbsp;€</span>
+            <!-- Prix total ; prix barré (30 €/boîte) à sa gauche seulement quand le tarif dégressif s'applique. -->
+            <span class="flex items-baseline gap-1 sm:gap-2">
+              <s id="qte-custom-barre" class="whitespace-nowrap font-sans text-sm sm:text-xl text-ink-soft"><span class="sr-only">au lieu de </span>300&nbsp;€</s>
+              <span id="qte-custom-price" class="whitespace-nowrap font-sans font-bold text-3xl text-primary">250&nbsp;€</span>
+            </span>
           </div>
 
-          <a id="qte-cta" href="https://buy.stripe.com/eVqdR875qbkY91U3lK8k801" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-primary px-10 py-5 text-lg font-semibold text-white hover:bg-primary-hover transition-colors">
+          <a id="qte-cta" href="https://buy.stripe.com/7sYfZggG074Igum2hG8k80a" class="mt-6 flex w-full items-center justify-center rounded-2xl bg-primary px-10 py-5 text-lg font-semibold text-white hover:bg-primary-hover transition-colors">
             Commander
           </a>
 
-          <dl class="mt-3 space-y-0.5 text-[14px]">
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink-soft">1 à 4 tables</dt>
-              <dd class="font-medium">30&nbsp;€ / boîte</dd>
+          <details class="group accordion mt-6">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
+              <span class="font-sans text-base font-semibold">Comprendre les tarifs</span>
+              <span class="shrink-0 inline-flex transition-transform group-open:rotate-90"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+            </summary>
+            <div class="accordion-content">
+              <ul class="mt-5 space-y-2 text-[1rem] text-ink-soft list-none p-0 m-0">
+              <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span class="flex flex-1 justify-between gap-4"><span class="whitespace-nowrap">1 à 4 tables</span><span class="whitespace-nowrap font-medium text-ink">30&nbsp;€&nbsp;/&nbsp;boîte</span></span></li>
+              <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span class="flex flex-1 justify-between gap-4"><span class="whitespace-nowrap">5 à 7 tables</span><span class="whitespace-nowrap font-medium text-ink">28&nbsp;€&nbsp;/&nbsp;boîte</span></span></li>
+              <li class="flex gap-3"><span aria-hidden="true" class="text-primary">—</span><span class="flex flex-1 justify-between gap-4"><span class="whitespace-nowrap">8 tables et plus</span><span class="whitespace-nowrap font-medium text-ink">25&nbsp;€&nbsp;/&nbsp;boîte</span></span></li>
+              </ul>
             </div>
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink-soft">5 à 7 tables</dt>
-              <dd class="font-medium">28&nbsp;€ / boîte</dd>
-            </div>
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink-soft">8 tables et plus</dt>
-              <dd class="font-medium">25&nbsp;€ / boîte</dd>
-            </div>
-          </dl>
+          </details>
         </div>
 
         <details class="group accordion mt-8 py-6" open>
