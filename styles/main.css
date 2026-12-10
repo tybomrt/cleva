@@ -138,3 +138,12 @@ input[type='number'] {
     color: #6a5d5a;
   }
 }
+
+/* Sélecteur de tables (page produit) : liste déroulante maison.
+   Option survolée / atteinte au clavier, option choisie. */
+.qte-option.is-active {
+  background: var(--surface);
+}
+.qte-option[aria-selected='true'] {
+  background: var(--surface-accent);
+}
