@@ -242,7 +242,7 @@
 
      Sur une précommande à horizon lointain, la capture d'email n'est pas un
      lot de consolation : c'est le second produit de la page.
-     Dépend de /api/subscribe.js, qui reste à implémenter côté serveur.
+     Dépend de /api/subscribe (api/subscribe.mjs).
      ---------------------------------------------------------------------- */
   function initNotify() {
     var form = document.getElementById('notify-form');

@@ -75,6 +75,17 @@ export async function findOrder(number) {
   );
   return rows[0] || null;
 }
+// « Prévenez-moi » : ajoute l'inscrit aux prospects (le rôle du site ne peut qu'ajouter : ni lire, ni modifier). Un
+// e-mail déjà présent est laissé tel quel (ON CONFLICT sans colonne : nommer « email » demanderait le droit de lecture).
+// Le contact reste « Inconnu » (valeur par défaut de la table).
+export async function addWaitlistProspect({ email, notes }) {
+  const q = orders();
+  await q(
+    `INSERT INTO ${ordersSchema}."Prospect" ("id", "email", "notes", "updatedAt")
+     VALUES (gen_random_uuid()::text, $1, $2, now()) ON CONFLICT DO NOTHING`,
+    [email, notes],
+  );
+}
 // Annulation (source 'client', avant l'envoi, avec sa raison) ou rétractation ('retractation', après l'envoi) :
 // enregistrée une seule fois → true si elle vient de l'être. La base fait alors passer la commande en « Annulée »
 // (règle de cleva gestion : le rôle du site ne peut pas changer le statut).
