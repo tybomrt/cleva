@@ -397,7 +397,8 @@
           obs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    // Seuil à 0, pas en % : un bloc très haut (CGV sur mobile) n'atteint jamais 15 % visibles et resterait invisible.
+    }, { threshold: 0, rootMargin: '0px 0px -60px 0px' });
 
     els.forEach(function (el) { obs.observe(el); });
   }
